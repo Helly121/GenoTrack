@@ -1485,7 +1485,7 @@
 
         .inspector-grid {
             display: grid;
-            grid-template-columns: 320px 1fr;
+            grid-template-columns: 360px 1fr;
             gap: 22px;
             align-items: stretch;
         }
@@ -1499,20 +1499,140 @@
         .inspector-3d-viewport {
             position: relative;
             width: 100%;
-            height: 210px;
-            background: var(--bg-base);
+            height: 270px;
+            background: #0b1012;
             border: 1px solid var(--line);
-            border-radius: 4px;
+            border-radius: 6px;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: grab;
+            user-select: none;
+            touch-action: none;
+        }
+
+        .inspector-3d-viewport:active {
+            cursor: grabbing;
         }
 
         #shap-dna-canvas {
             width: 100% !important;
             height: 100% !important;
             display: block;
+        }
+
+        /* ── Locus Functional HUD Overlay ── */
+        .locus-hud-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(14, 18, 20, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            padding: 6px 10px;
+            pointer-events: none;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            transition: border-color 0.3s ease;
+        }
+
+        .locus-hud-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .locus-hud-symbol {
+            font-family: var(--font-sans);
+            font-size: 11px;
+            font-weight: 600;
+            color: #8EB97E;
+            background: rgba(122, 155, 110, 0.18);
+            border: 1px solid rgba(122, 155, 110, 0.35);
+            border-radius: 3px;
+            padding: 1px 5px;
+            line-height: 1.2;
+        }
+
+        .locus-hud-domain {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--ink-primary);
+            letter-spacing: -0.2px;
+        }
+
+        .locus-hud-mechanism {
+            font-family: var(--font-sans);
+            font-size: 9.5px;
+            color: var(--ink-secondary);
+            line-height: 1.3;
+        }
+
+        /* ── View Mode Selector Pills ── */
+        .locus-view-toggles {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 2px;
+            background: rgba(14, 18, 20, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            padding: 2px;
+            z-index: 10;
+        }
+
+        .locus-toggle-btn {
+            background: transparent;
+            border: none;
+            color: var(--ink-secondary);
+            font-family: var(--font-mono);
+            font-size: 9.5px;
+            font-weight: 500;
+            padding: 3px 7px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .locus-toggle-btn:hover {
+            color: var(--ink-primary);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .locus-toggle-btn.active {
+            background: rgba(122, 155, 110, 0.25);
+            color: #8EB97E;
+            font-weight: 600;
+        }
+
+        /* ── Drag Orbit Hint ── */
+        .locus-drag-hint {
+            position: absolute;
+            bottom: 8px;
+            right: 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--ink-secondary);
+            opacity: 0.6;
+            pointer-events: none;
+            z-index: 10;
+            background: rgba(14, 18, 20, 0.6);
+            padding: 2px 6px;
+            border-radius: 3px;
         }
 
         .inspector-caption {
@@ -3626,9 +3746,31 @@
                             <div class="inspector-viewport-col">
                                 <div class="inspector-3d-viewport" id="shap-dna-viewport">
                                     <canvas id="shap-dna-canvas"></canvas>
+
+                                    <!-- Functional Molecular Overlay HUD -->
+                                    <div class="locus-hud-badge" id="locus-hud-badge">
+                                        <div class="locus-hud-header">
+                                            <span class="locus-hud-symbol" id="locus-hud-symbol">Hd1</span>
+                                            <span class="locus-hud-domain" id="locus-hud-domain">CCT Zinc-Finger Domain</span>
+                                        </div>
+                                        <div class="locus-hud-mechanism" id="locus-hud-mechanism">Transcription Factor &bull; Photoperiod Florigen Regulator</div>
+                                    </div>
+
+                                    <!-- View Mode Selector Pills -->
+                                    <div class="locus-view-toggles" id="locus-view-toggles">
+                                        <button type="button" class="locus-toggle-btn active" data-mode="all" title="Full Molecular & Functional Complex">Functional</button>
+                                        <button type="button" class="locus-toggle-btn" data-mode="snp" title="SNP Base-Pair & Hydrogen Bonds">SNP Site</button>
+                                        <button type="button" class="locus-toggle-btn" data-mode="flux" title="Transcription / Biochemical Flux">Flux</button>
+                                    </div>
+
+                                    <!-- Drag Orbit Hint -->
+                                    <div class="locus-drag-hint">
+                                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+                                        <span>Drag to rotate</span>
+                                    </div>
                                 </div>
                                 <div class="inspector-caption">
-                                    Schematic local chromosome window &bull; queried locus neighborhood (not a literal sequence render)
+                                    Functional molecular locus window &bull; macromolecular machinery, SNP base-pair &amp; allelic effect flux
                                 </div>
                             </div>
 
@@ -8858,10 +9000,27 @@
         let shapDnaScene, shapDnaCamera, shapDnaRenderer, shapDnaPivot;
         let shapDnaRungs = [];
         let targetShapRotationY = 0;
+        let targetShapRotationX = 0;
         let targetShapPivotY = 0;
         let isShapInteracting = false;
+        let shapUserDragging = false;
+        let shapDragStart = { x: 0, y: 0 };
+        let shapViewMode = 'all'; // 'all' (functional), 'snp' (base pair & mutation), 'flux' (biochemical particles)
         let shapPulseRing = null;
         let shapPulseProgress = 1.0;
+
+        // Macromolecular Functional Machinery & Dynamic Components
+        let locusMachineryGroup = null;
+        let locusSnpGroup = null;
+        let locusFluxParticles = null;
+        let locusPointLight = null;
+        let locusActiveDomain = 'tf';
+        let locusActiveSymbol = 'Hd1';
+        let locusFluxSpeed = 1.0;
+        let locusShapSign = 1;
+        let locusRnaBeads = [];
+        let locusResonanceRings = [];
+        let currentTargetRung = null;
 
         // Rice reference genome chromosome lengths (IRGSP-1.0 Nipponbare) & approximate centromeres
         const RICE_CHR_META = {
@@ -8879,49 +9038,92 @@
             12: { len: 27531856, cen: 11900000 }
         };
 
+        const LOCUS_FUNCTIONAL_METADATA = {
+            'Hd1': {
+                domainType: 'tf',
+                domainName: 'CCT Zinc-Finger Domain',
+                mechanism: 'Transcription Factor • Promotes florigen (Hd3a) expression',
+                motif: 'Major Groove α-Helices + Zn-Finger + mRNA Elongation Bubble',
+                fluxType: 'Nascent mRNA Transcript Synthesis'
+            },
+            'sd1': {
+                domainType: 'enzyme',
+                domainName: 'GA20ox Catalytic Pocket',
+                mechanism: 'Dioxygenase Enzyme • Active GA4/GA1 gibberellin synthesis',
+                motif: 'Fe(II) Catalytic Core & 2-Oxoglutarate Pocket',
+                fluxType: 'Phytohormone Biosynthesis Signaling'
+            },
+            'GS3': {
+                domainType: 'gprotein',
+                domainName: 'Heterotrimeric Gβγ Subunit',
+                mechanism: 'G-Protein Signal Transducer • Governs spikelet cell division',
+                motif: '7-Bladed β-Propeller Torus & Transmembrane Docking',
+                fluxType: 'Spikelet Hull Elongation Signal'
+            },
+            'DEP1': {
+                domainType: 'panicle',
+                domainName: 'Cysteine-Rich Panicle Hub',
+                mechanism: 'Inflorescence Architecture • Vascular rachis branching',
+                motif: 'C-terminal TNFR Disulfide Scaffolding Knot',
+                fluxType: 'Vascular Panicle Nutrient Flow'
+            },
+            'qLTG3-1': {
+                domainType: 'channel',
+                domainName: 'Aleurone Hydrolase Channel',
+                mechanism: 'Membrane Channel • Low-temperature seed germination vigor',
+                motif: 'Transmembrane Barrel Staves & Cryo Lattice',
+                fluxType: 'Cold-Stress Starch Mobilization'
+            }
+        };
+
         function initShapDnaHelix() {
             const container = document.getElementById('shap-dna-viewport');
             const canvas = document.getElementById('shap-dna-canvas');
             if (!container || !canvas) return;
 
-            const width = container.clientWidth || 320;
-            const height = container.clientHeight || 210;
+            const width = container.clientWidth || 360;
+            const height = container.clientHeight || 270;
 
             shapDnaScene = new THREE.Scene();
-            shapDnaCamera = new THREE.PerspectiveCamera(36, width / height, 0.1, 100);
-            shapDnaCamera.position.set(0, 0, 3.8);
+            shapDnaCamera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
+            shapDnaCamera.position.set(0, 0, 4.3);
 
             shapDnaRenderer = new THREE.WebGLRenderer({
                 canvas: canvas,
                 alpha: true,
                 antialias: true,
-                powerPreference: "low-power"
+                powerPreference: "high-performance"
             });
             shapDnaRenderer.setSize(width, height);
             shapDnaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
-            // Lighting using design brief palette
-            const ambLight = new THREE.AmbientLight(0xedefee, 0.5);
+            // Multi-point lighting for scientific depth
+            const ambLight = new THREE.AmbientLight(0xdbe4e2, 0.65);
             shapDnaScene.add(ambLight);
 
-            const keyLight = new THREE.DirectionalLight(0x7A9B6E, 2.4);
-            keyLight.position.set(2, 3, 3);
+            const keyLight = new THREE.DirectionalLight(0x94bb85, 2.6);
+            keyLight.position.set(3, 4, 3.5);
             shapDnaScene.add(keyLight);
 
-            const fillLight = new THREE.DirectionalLight(0x8E9795, 1.2);
-            fillLight.position.set(-2, -2, 2);
+            const fillLight = new THREE.DirectionalLight(0x718096, 1.4);
+            fillLight.position.set(-3, -2, 2.5);
             shapDnaScene.add(fillLight);
+
+            // Localized locus spotlight highlighting active functional machinery
+            locusPointLight = new THREE.PointLight(0x7A9B6E, 3.5, 3.2);
+            locusPointLight.position.set(0, 0, 0.6);
+            shapDnaScene.add(locusPointLight);
 
             shapDnaPivot = new THREE.Group();
             shapDnaScene.add(shapDnaPivot);
 
-            const helixRadius = 0.44;
-            const helixHeight = 2.7;
-            const turns = 2.4;
+            const helixRadius = 0.46;
+            const helixHeight = 2.8;
+            const turns = 2.3;
             const pointsA = [];
             const pointsB = [];
             const rungCount = 17;
-            const helixPointCount = 108;
+            const helixPointCount = 112;
 
             for (let i = 0; i < helixPointCount; i++) {
                 const t = i / (helixPointCount - 1);
@@ -8934,31 +9136,62 @@
             const curveA = new THREE.CatmullRomCurve3(pointsA);
             const curveB = new THREE.CatmullRomCurve3(pointsB);
 
+            // 1. Phosphodiester Backbone Tubes (5' to 3' Sense and Antisense Strands)
             const strandMatA = new THREE.MeshStandardMaterial({
-                color: 0x7A9B6E,
-                roughness: 0.35,
-                metalness: 0.12
+                color: 0x5e7c52,
+                roughness: 0.32,
+                metalness: 0.18
             });
             const strandMatB = new THREE.MeshStandardMaterial({
-                color: 0x8E9795,
-                roughness: 0.45,
-                metalness: 0.12
+                color: 0x68787c,
+                roughness: 0.42,
+                metalness: 0.18
             });
 
-            const meshA = new THREE.Mesh(new THREE.TubeGeometry(curveA, 72, 0.022, 6, false), strandMatA);
-            const meshB = new THREE.Mesh(new THREE.TubeGeometry(curveB, 72, 0.022, 6, false), strandMatB);
+            const meshA = new THREE.Mesh(new THREE.TubeGeometry(curveA, 84, 0.024, 7, false), strandMatA);
+            const meshB = new THREE.Mesh(new THREE.TubeGeometry(curveB, 84, 0.024, 7, false), strandMatB);
             shapDnaPivot.add(meshA, meshB);
 
-            // Single radial pulse ring mesh
-            const pulseGeo = new THREE.TorusGeometry(0.06, 0.012, 16, 32);
+            // 2. Beaded Phosphate Spheres along the spiraling backbones
+            const phosGeo = new THREE.SphereGeometry(0.018, 8, 8);
+            const phosMatA = new THREE.MeshStandardMaterial({ color: 0x47633d, roughness: 0.3, metalness: 0.25 });
+            const phosMatB = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.3, metalness: 0.25 });
+
+            const beadCount = 38;
+            for (let b = 0; b < beadCount; b++) {
+                const u = b / (beadCount - 1);
+                const posA = curveA.getPoint(u);
+                const posB = curveB.getPoint(u);
+
+                const beadA = new THREE.Mesh(phosGeo, phosMatA);
+                beadA.position.copy(posA);
+                shapDnaPivot.add(beadA);
+
+                const beadB = new THREE.Mesh(phosGeo, phosMatB);
+                beadB.position.copy(posB);
+                shapDnaPivot.add(beadB);
+            }
+
+            // 3. Single radial pulse wave ring
+            const pulseGeo = new THREE.TorusGeometry(0.08, 0.012, 16, 36);
             const pulseMat = new THREE.MeshBasicMaterial({ color: 0x7A9B6E, transparent: true, opacity: 0 });
             shapPulseRing = new THREE.Mesh(pulseGeo, pulseMat);
             shapPulseRing.visible = false;
             shapDnaPivot.add(shapPulseRing);
 
+            // 4. Base Pair Rungs with Central Hydrogen Bonding Junctions
             shapDnaRungs = [];
-            const markerGeo = new THREE.SphereGeometry(0.046, 14, 14);
             const candidateRungIndices = [3, 6, 8, 11, 14];
+
+            // Subtle base-pair nucleotide colors (Adenine, Thymine, Guanine, Cytosine)
+            const baseColors = [
+                { b1: 0x27352a, b2: 0x382824 }, // A-T
+                { b1: 0x363222, b2: 0x223035 }, // G-C
+                { b1: 0x233134, b2: 0x363020 }, // C-G
+                { b1: 0x382824, b2: 0x27352a }  // T-A
+            ];
+
+            const hBondGeo = new THREE.CylinderGeometry(0.0035, 0.0035, 0.065, 5);
 
             for (let j = 0; j < rungCount; j++) {
                 const t = j / (rungCount - 1);
@@ -8968,64 +9201,425 @@
                 const mid = p1.clone().lerp(p2, 0.5);
                 const angle = (j / (rungCount - 1)) * Math.PI * 2 * turns;
 
-                const rungCurve = new THREE.LineCurve3(p1, p2);
-                const rungMat = new THREE.MeshStandardMaterial({
-                    color: 0x22292C,
-                    roughness: 0.5,
+                // Base 1 (from strand A to near-center)
+                const p1Inner = p1.clone().lerp(p2, 0.42);
+                const curveBase1 = new THREE.LineCurve3(p1, p1Inner);
+                const matBase1 = new THREE.MeshStandardMaterial({
+                    color: baseColors[j % 4].b1,
+                    roughness: 0.4,
                     metalness: 0.1
                 });
-                const rungMesh = new THREE.Mesh(new THREE.TubeGeometry(rungCurve, 1, 0.013, 5, false), rungMat);
-                shapDnaPivot.add(rungMesh);
+                const meshBase1 = new THREE.Mesh(new THREE.TubeGeometry(curveBase1, 1, 0.015, 6, false), matBase1);
 
-                const isCandidateLocus = candidateRungIndices.includes(j);
-                const nodeMat = new THREE.MeshStandardMaterial({
-                    color: isCandidateLocus ? 0x7A9B6E : 0x22292C,
-                    emissive: isCandidateLocus ? 0x3E5635 : 0x000000,
-                    emissiveIntensity: isCandidateLocus ? 1.4 : 0,
-                    roughness: 0.3
+                // Base 2 (from strand B to near-center)
+                const p2Inner = p2.clone().lerp(p1, 0.42);
+                const curveBase2 = new THREE.LineCurve3(p2, p2Inner);
+                const matBase2 = new THREE.MeshStandardMaterial({
+                    color: baseColors[j % 4].b2,
+                    roughness: 0.4,
+                    metalness: 0.1
                 });
-                const nodeMesh = new THREE.Mesh(markerGeo, nodeMat);
+                const meshBase2 = new THREE.Mesh(new THREE.TubeGeometry(curveBase2, 1, 0.015, 6, false), matBase2);
+
+                // Hydrogen bonding pegs across the junction cleft
+                const hBondGroup = new THREE.Group();
+                const hBondMat = new THREE.MeshStandardMaterial({
+                    color: 0x334155,
+                    roughness: 0.3,
+                    metalness: 0.2
+                });
+
+                const hb1 = new THREE.Mesh(hBondGeo, hBondMat);
+                hb1.position.copy(mid).add(new THREE.Vector3(0, 0.012, 0));
+                hb1.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+
+                const hb2 = new THREE.Mesh(hBondGeo, hBondMat);
+                hb2.position.copy(mid).add(new THREE.Vector3(0, -0.012, 0));
+                hb2.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), p2.clone().sub(p1).normalize());
+
+                hBondGroup.add(hb1, hb2);
+
+                const rungGroup = new THREE.Group();
+                rungGroup.add(meshBase1, meshBase2, hBondGroup);
+                shapDnaPivot.add(rungGroup);
+
+                // Node / SNP marker hub at midpoint
+                const isCandidateLocus = candidateRungIndices.includes(j);
+                const nodeGeo = new THREE.IcosahedronGeometry(0.042, 1);
+                const nodeMat = new THREE.MeshStandardMaterial({
+                    color: isCandidateLocus ? 0x7A9B6E : 0x1e2629,
+                    emissive: isCandidateLocus ? 0x3A5232 : 0x000000,
+                    emissiveIntensity: isCandidateLocus ? 1.4 : 0,
+                    roughness: 0.35,
+                    metalness: 0.15
+                });
+                const nodeMesh = new THREE.Mesh(nodeGeo, nodeMat);
                 nodeMesh.position.copy(mid);
                 shapDnaPivot.add(nodeMesh);
 
                 shapDnaRungs.push({
                     mesh: nodeMesh,
-                    rungMesh: rungMesh,
+                    rungGroup: rungGroup,
+                    base1: meshBase1,
+                    base2: meshBase2,
+                    hBonds: [hb1, hb2],
                     midPoint: mid,
+                    p1: p1,
+                    p2: p2,
                     yPos: mid.y,
                     angle: angle,
-                    baseColor: isCandidateLocus ? 0x7A9B6E : 0x22292C,
+                    baseColor: isCandidateLocus ? 0x7A9B6E : 0x1e2629,
                     targetScale: 1.0
                 });
             }
 
+            // 5. Macromolecular Functional Machinery Container (`locusMachineryGroup`)
+            locusMachineryGroup = new THREE.Group();
+            shapDnaPivot.add(locusMachineryGroup);
+
+            // Sub-complex A: Hd1 Transcription Factor CCT Domain + Nascent mRNA Loop
+            const tfGroup = new THREE.Group();
+            tfGroup.name = 'machinery_tf';
+
+            // Alpha-helices clamping into the DNA major groove
+            const clampCurveA = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(-0.16, -0.12, 0.14),
+                new THREE.Vector3(0.0, -0.05, 0.22),
+                new THREE.Vector3(0.18, 0.08, 0.16)
+            ]);
+            const clampCurveB = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0.16, -0.10, -0.12),
+                new THREE.Vector3(0.02, 0.06, -0.20),
+                new THREE.Vector3(-0.14, 0.14, -0.10)
+            ]);
+            const tfHelixMat = new THREE.MeshStandardMaterial({
+                color: 0x8EB97E,
+                roughness: 0.28,
+                metalness: 0.22
+            });
+            const clampMeshA = new THREE.Mesh(new THREE.TubeGeometry(clampCurveA, 24, 0.022, 6, false), tfHelixMat);
+            const clampMeshB = new THREE.Mesh(new THREE.TubeGeometry(clampCurveB, 24, 0.020, 6, false), tfHelixMat);
+            tfGroup.add(clampMeshA, clampMeshB);
+
+            // Zinc-Finger Coordination Node (golden catalytic center)
+            const znIonGeo = new THREE.SphereGeometry(0.038, 16, 16);
+            const znIonMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0xd97706,
+                emissiveIntensity: 1.2,
+                roughness: 0.25,
+                metalness: 0.4
+            });
+            const znMesh = new THREE.Mesh(znIonGeo, znIonMat);
+            znMesh.position.set(0.06, 0.04, 0.18);
+            tfGroup.add(znMesh);
+
+            // 4 coordinating Cysteine ligand tetrahedral rods
+            const cysMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.3 });
+            const cysDirs = [
+                new THREE.Vector3(0.04, 0.04, 0.04),
+                new THREE.Vector3(-0.04, -0.04, 0.04),
+                new THREE.Vector3(0.04, -0.04, -0.04),
+                new THREE.Vector3(-0.04, 0.04, -0.04)
+            ];
+            cysDirs.forEach(dir => {
+                const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.05, 5), cysMat);
+                rod.position.copy(znMesh.position).add(dir.clone().multiplyScalar(0.5));
+                rod.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+                tfGroup.add(rod);
+            });
+
+            // Nascent mRNA Transcript Loop (projecting away from the transcription bubble)
+            const rnaCurve = new THREE.CatmullRomCurve3([
+                new THREE.Vector3(0.0, 0.0, 0.12),
+                new THREE.Vector3(0.18, 0.12, 0.28),
+                new THREE.Vector3(0.34, 0.08, 0.38),
+                new THREE.Vector3(0.48, 0.20, 0.45)
+            ]);
+            const rnaTubeMat = new THREE.MeshStandardMaterial({
+                color: 0x38bdf8,
+                roughness: 0.35,
+                metalness: 0.15,
+                transparent: true,
+                opacity: 0.75
+            });
+            const rnaMesh = new THREE.Mesh(new THREE.TubeGeometry(rnaCurve, 32, 0.012, 6, false), rnaTubeMat);
+            tfGroup.add(rnaMesh);
+
+            // Animated RNA transcript nucleotide beads
+            locusRnaBeads = [];
+            const rnaBeadGeo = new THREE.SphereGeometry(0.016, 10, 10);
+            const rnaBeadMat = new THREE.MeshStandardMaterial({
+                color: 0x5eead4,
+                emissive: 0x0f766e,
+                emissiveIntensity: 1.5,
+                roughness: 0.2
+            });
+            for (let k = 0; k < 6; k++) {
+                const bead = new THREE.Mesh(rnaBeadGeo, rnaBeadMat);
+                tfGroup.add(bead);
+                locusRnaBeads.push({ mesh: bead, curve: rnaCurve, uOffset: k / 6 });
+            }
+            locusMachineryGroup.add(tfGroup);
+
+            // Sub-complex B: sd1 GA20ox Catalytic Pocket & Phytohormone Biosynthesis
+            const enzymeGroup = new THREE.Group();
+            enzymeGroup.name = 'machinery_enzyme';
+            enzymeGroup.visible = false;
+
+            // 3 interlocking globular protein domain lobes
+            const lobeGeo = new THREE.CapsuleGeometry(0.038, 0.07, 6, 10);
+            const lobeMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.38, metalness: 0.15 });
+
+            const lobe1 = new THREE.Mesh(lobeGeo, lobeMat);
+            lobe1.position.set(-0.08, 0.04, 0.15);
+            lobe1.rotation.set(0.3, 0.2, 0.4);
+
+            const lobe2 = new THREE.Mesh(lobeGeo, lobeMat);
+            lobe2.position.set(0.08, 0.05, 0.16);
+            lobe2.rotation.set(-0.2, 0.4, -0.3);
+
+            const lobe3 = new THREE.Mesh(lobeGeo, lobeMat);
+            lobe3.position.set(0.0, -0.08, 0.18);
+            lobe3.rotation.set(0.5, -0.1, 0.2);
+            enzymeGroup.add(lobe1, lobe2, lobe3);
+
+            // Catalytic Pocket rim with Fe(II) center
+            const pocketRimGeo = new THREE.TorusGeometry(0.065, 0.014, 12, 24);
+            const pocketRimMat = new THREE.MeshStandardMaterial({ color: 0x84cc16, roughness: 0.25 });
+            const pocketRim = new THREE.Mesh(pocketRimGeo, pocketRimMat);
+            pocketRim.position.set(0.0, 0.02, 0.22);
+            enzymeGroup.add(pocketRim);
+
+            // Fe(II) metal center sphere
+            const feGeo = new THREE.SphereGeometry(0.032, 14, 14);
+            const feMat = new THREE.MeshStandardMaterial({
+                color: 0x06b6d4,
+                emissive: 0x0891b2,
+                emissiveIntensity: 1.8,
+                roughness: 0.2
+            });
+            const feMesh = new THREE.Mesh(feGeo, feMat);
+            feMesh.position.set(0.0, 0.02, 0.22);
+            enzymeGroup.add(feMesh);
+            locusMachineryGroup.add(enzymeGroup);
+
+            // Sub-complex C: GS3 Heterotrimeric Gβγ Subunit Torus
+            const gproteinGroup = new THREE.Group();
+            gproteinGroup.name = 'machinery_gprotein';
+            gproteinGroup.visible = false;
+
+            // 7-bladed beta-propeller Gβ subunit torus
+            const gpHubGeo = new THREE.TorusGeometry(0.075, 0.016, 12, 28);
+            const gpMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.32, metalness: 0.2 });
+            const gpHub = new THREE.Mesh(gpHubGeo, gpMat);
+            gpHub.position.set(0.0, 0.0, 0.22);
+            gproteinGroup.add(gpHub);
+
+            // 7 propeller blades
+            const bladeGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.045, 5);
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3 });
+            for (let bl = 0; bl < 7; bl++) {
+                const bAng = (bl / 7) * Math.PI * 2;
+                const blade = new THREE.Mesh(bladeGeo, bladeMat);
+                blade.position.set(Math.cos(bAng) * 0.075, Math.sin(bAng) * 0.075, 0.22);
+                blade.rotation.set(0, 0, bAng + 0.5);
+                gproteinGroup.add(blade);
+            }
+
+            // Transmembrane receptor anchoring stalks
+            const stalkMat = new THREE.MeshStandardMaterial({ color: 0x0369a1, roughness: 0.4 });
+            const stalk1 = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.14, 6), stalkMat);
+            stalk1.position.set(-0.06, -0.06, 0.12);
+            stalk1.rotation.set(0.4, 0, -0.2);
+
+            const stalk2 = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.14, 6), stalkMat);
+            stalk2.position.set(0.06, -0.06, 0.12);
+            stalk2.rotation.set(0.4, 0, 0.2);
+            gproteinGroup.add(stalk1, stalk2);
+            locusMachineryGroup.add(gproteinGroup);
+
+            // Sub-complex D: DEP1 Cysteine-Rich Panicle Branching Hub
+            const panicleGroup = new THREE.Group();
+            panicleGroup.name = 'machinery_panicle';
+            panicleGroup.visible = false;
+
+            // 3-way branching inflorescence vascular scaffolding
+            const branchMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.35, metalness: 0.15 });
+            const branch1 = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.008, 0.16, 6), branchMat);
+            branch1.position.set(0.0, 0.07, 0.22);
+            branch1.rotation.set(0.2, 0, 0);
+
+            const branch2 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.006, 0.14, 6), branchMat);
+            branch2.position.set(-0.08, -0.05, 0.20);
+            branch2.rotation.set(0, 0.2, -0.7);
+
+            const branch3 = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.006, 0.14, 6), branchMat);
+            branch3.position.set(0.08, -0.05, 0.20);
+            branch3.rotation.set(0, -0.2, 0.7);
+            panicleGroup.add(branch1, branch2, branch3);
+
+            // Cysteine disulfide knot cluster
+            const cysKnotGeo = new THREE.SphereGeometry(0.024, 12, 12);
+            const cysKnotMat = new THREE.MeshStandardMaterial({ color: 0xe879f9, emissive: 0x9333ea, emissiveIntensity: 1.4 });
+            const knotCenter = new THREE.Mesh(cysKnotGeo, cysKnotMat);
+            knotCenter.position.set(0.0, 0.0, 0.22);
+            panicleGroup.add(knotCenter);
+            locusMachineryGroup.add(panicleGroup);
+
+            // Sub-complex E: qLTG3-1 Aleurone Vacuolar Hydrolase Channel
+            const channelGroup = new THREE.Group();
+            channelGroup.name = 'machinery_channel';
+            channelGroup.visible = false;
+
+            // 6-stave transmembrane barrel pore
+            const staveGeo = new THREE.CylinderGeometry(0.010, 0.010, 0.16, 6);
+            const staveMat = new THREE.MeshStandardMaterial({ color: 0x06b6d4, roughness: 0.25, metalness: 0.2 });
+            for (let st = 0; st < 6; st++) {
+                const sAng = (st / 6) * Math.PI * 2;
+                const stave = new THREE.Mesh(staveGeo, staveMat);
+                stave.position.set(Math.cos(sAng) * 0.055, Math.sin(sAng) * 0.055, 0.20);
+                channelGroup.add(stave);
+            }
+
+            // Dual cryo-stabilization lattice rings
+            const ringGeo = new THREE.TorusGeometry(0.062, 0.009, 10, 24);
+            const ringMat = new THREE.MeshStandardMaterial({ color: 0x67e8f9, roughness: 0.2 });
+            const topRing = new THREE.Mesh(ringGeo, ringMat);
+            topRing.position.set(0.0, 0.0, 0.27);
+            const botRing = new THREE.Mesh(ringGeo, ringMat);
+            botRing.position.set(0.0, 0.0, 0.13);
+            channelGroup.add(topRing, botRing);
+            locusMachineryGroup.add(channelGroup);
+
+            // 6. Allele Dosage Halo & Mutational Variant State (`locusSnpGroup`)
+            locusSnpGroup = new THREE.Group();
+            shapDnaPivot.add(locusSnpGroup);
+
+            // Dual Concentric Resonance Orbital Rings
+            const resRingMat1 = new THREE.MeshBasicMaterial({ color: 0x7A9B6E, transparent: true, opacity: 0.75 });
+            const resRingMat2 = new THREE.MeshBasicMaterial({ color: 0x94bb85, transparent: true, opacity: 0.45 });
+
+            const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.007, 14, 36), resRingMat1);
+            const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.005, 14, 36), resRingMat2);
+            locusSnpGroup.add(ring1, ring2);
+            locusResonanceRings = [ring1, ring2];
+
+            // 7. Biochemical Particle Flux System (`locusFluxParticles`)
+            const particleCount = 64;
+            const particlePositions = new Float32Array(particleCount * 3);
+            const particleColors = new Float32Array(particleCount * 3);
+            const particlePhases = [];
+
+            const colBase = new THREE.Color(0x7A9B6E);
+            for (let p = 0; p < particleCount; p++) {
+                const pAng = Math.random() * Math.PI * 2;
+                const pRad = 0.08 + Math.random() * 0.28;
+                const pY = (Math.random() - 0.5) * 0.4;
+                particlePositions[p * 3] = Math.cos(pAng) * pRad;
+                particlePositions[p * 3 + 1] = pY;
+                particlePositions[p * 3 + 2] = Math.sin(pAng) * pRad + 0.15;
+
+                colBase.toArray(particleColors, p * 3);
+                particlePhases.push({
+                    angle: pAng,
+                    radius: pRad,
+                    y: pY,
+                    speed: 0.02 + Math.random() * 0.03
+                });
+            }
+
+            const fluxGeo = new THREE.BufferGeometry();
+            fluxGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+            fluxGeo.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+
+            const fluxMat = new THREE.PointsMaterial({
+                size: 0.045,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.85,
+                blending: THREE.AdditiveBlending
+            });
+            locusFluxParticles = new THREE.Points(fluxGeo, fluxMat);
+            locusFluxParticles.userData = { phases: particlePhases };
+            locusMachineryGroup.add(locusFluxParticles);
+
+            // 8. Interactive Drag Orbit Handler (Mouse + Touch)
+            setupLocusOrbitControls(container);
+
+            // 9. View Mode Selector Handlers (Functional, SNP Site, Flux)
+            setupLocusViewToggles();
+
+            // 10. Animation Loop
             let lastShapFrame = 0;
             function animateShapDna() {
                 requestAnimationFrame(animateShapDna);
                 const now = performance.now();
-                if (document.hidden || !document.body.classList.contains('dashboard-active') || now - lastShapFrame < 25) {
+                if (document.hidden || !document.body.classList.contains('dashboard-active') || now - lastShapFrame < 22) {
                     return;
                 }
+                const dt = (now - lastShapFrame) * 0.001;
                 lastShapFrame = now;
 
                 if (shapDnaPivot) {
-                    // Gentle auto-rotation at idle, virtually paused when user is inspecting a locus
-                    const rotSpeed = isShapInteracting ? 0.0006 : 0.0055;
-                    shapDnaPivot.rotation.y += rotSpeed;
-
-                    if (targetShapRotationY !== null) {
-                        shapDnaPivot.rotation.y += (targetShapRotationY - shapDnaPivot.rotation.y) * 0.08;
+                    // Gentle auto-rotation at idle, smoothly paused when user drags or hovers
+                    if (!shapUserDragging) {
+                        const rotSpeed = isShapInteracting ? 0.0006 : 0.0045;
+                        targetShapRotationY += rotSpeed;
                     }
+
+                    shapDnaPivot.rotation.y += (targetShapRotationY - shapDnaPivot.rotation.y) * 0.08;
+                    shapDnaPivot.rotation.x += (targetShapRotationX - shapDnaPivot.rotation.x) * 0.08;
+
                     if (targetShapPivotY !== null) {
                         shapDnaPivot.position.y += (targetShapPivotY - shapDnaPivot.position.y) * 0.08;
                     }
                 }
 
-                // Handle single radial pulse
+                // Animate Allelic Resonance Orbital Rings
+                if (locusResonanceRings.length >= 2) {
+                    locusResonanceRings[0].rotation.z += 0.025 * locusFluxSpeed;
+                    locusResonanceRings[0].rotation.x += 0.012;
+                    locusResonanceRings[1].rotation.z -= 0.018 * locusFluxSpeed;
+                    locusResonanceRings[1].rotation.y += 0.015;
+                }
+
+                // Animate Nascent mRNA Transcript Beads (Transcription Elongation)
+                if (locusRnaBeads && locusRnaBeads.length > 0 && locusActiveDomain === 'tf') {
+                    locusRnaBeads.forEach(item => {
+                        item.uOffset = (item.uOffset + 0.012 * locusFluxSpeed) % 1.0;
+                        const p = item.curve.getPoint(item.uOffset);
+                        item.mesh.position.copy(p);
+                        const sc = 0.8 + 0.4 * Math.sin(item.uOffset * Math.PI);
+                        item.mesh.scale.setScalar(sc);
+                    });
+                }
+
+                // Animate Biochemical Flux Particles
+                if (locusFluxParticles && locusFluxParticles.geometry) {
+                    const posAttr = locusFluxParticles.geometry.attributes.position;
+                    const phases = locusFluxParticles.userData.phases;
+                    const count = phases.length;
+
+                    for (let p = 0; p < count; p++) {
+                        const item = phases[p];
+                        item.angle += item.speed * locusFluxSpeed * locusShapSign;
+                        item.y += 0.004 * locusFluxSpeed * locusShapSign;
+                        if (item.y > 0.25) item.y = -0.25;
+                        if (item.y < -0.25) item.y = 0.25;
+
+                        posAttr.array[p * 3] = Math.cos(item.angle) * item.radius;
+                        posAttr.array[p * 3 + 1] = item.y;
+                        posAttr.array[p * 3 + 2] = Math.sin(item.angle) * item.radius + 0.16;
+                    }
+                    posAttr.needsUpdate = true;
+                }
+
+                // Handle single radial pulse ring
                 if (shapPulseRing && shapPulseProgress < 1.0) {
-                    shapPulseProgress += 0.04;
+                    shapPulseProgress += 0.035;
                     shapPulseRing.visible = true;
-                    const scaleFactor = 1.0 + shapPulseProgress * 4.2;
+                    const scaleFactor = 1.0 + shapPulseProgress * 4.4;
                     shapPulseRing.scale.set(scaleFactor, scaleFactor, scaleFactor);
                     shapPulseRing.material.opacity = Math.max(0, 0.9 * (1.0 - shapPulseProgress));
                     if (shapPulseProgress >= 1.0) {
@@ -9033,10 +9627,11 @@
                     }
                 }
 
+                // Smooth scaling of node spheres
                 shapDnaRungs.forEach(r => {
                     if (r.targetScale && r.mesh) {
                         const curScale = r.mesh.scale.x;
-                        const nextScale = curScale + (r.targetScale - curScale) * 0.14;
+                        const nextScale = curScale + (r.targetScale - curScale) * 0.15;
                         r.mesh.scale.setScalar(nextScale);
                     }
                 });
@@ -9047,10 +9642,11 @@
             }
             animateShapDna();
 
+            // Resize Observer
             window.addEventListener('resize', () => {
                 if (!container || !shapDnaRenderer || !shapDnaCamera) return;
-                const newW = container.clientWidth || 320;
-                const newH = container.clientHeight || 210;
+                const newW = container.clientWidth || 360;
+                const newH = container.clientHeight || 270;
                 shapDnaCamera.aspect = newW / newH;
                 shapDnaCamera.updateProjectionMatrix();
                 shapDnaRenderer.setSize(newW, newH);
@@ -9058,58 +9654,219 @@
             });
         }
 
+        // ─── Interactive Orbit Drag Controls ─────────────────────────
+        function setupLocusOrbitControls(container) {
+            let isDown = false;
+            let prevX = 0;
+            let prevY = 0;
+
+            container.addEventListener('pointerdown', (e) => {
+                isDown = true;
+                shapUserDragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+                container.setPointerCapture(e.pointerId);
+            });
+
+            container.addEventListener('pointermove', (e) => {
+                if (!isDown) return;
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                prevX = e.clientX;
+                prevY = e.clientY;
+
+                targetShapRotationY += dx * 0.012;
+                targetShapRotationX = Math.max(-0.55, Math.min(0.55, targetShapRotationX + dy * 0.010));
+            });
+
+            const stopDrag = (e) => {
+                if (isDown) {
+                    isDown = false;
+                    shapUserDragging = false;
+                    try { container.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+            };
+
+            container.addEventListener('pointerup', stopDrag);
+            container.addEventListener('pointercancel', stopDrag);
+            container.addEventListener('pointerleave', stopDrag);
+        }
+
+        // ─── View Mode Toggles (Functional, SNP Site, Flux) ──────────
+        function setupLocusViewToggles() {
+            const btns = document.querySelectorAll('.locus-toggle-btn');
+            btns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    btns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const mode = btn.dataset.mode;
+                    shapViewMode = mode;
+                    applyLocusViewMode(mode);
+                });
+            });
+        }
+
+        function applyLocusViewMode(mode) {
+            if (!locusMachineryGroup || !locusSnpGroup) return;
+
+            if (mode === 'snp') {
+                // Focus on DNA double helix & SNP base pair mutation
+                locusMachineryGroup.visible = false;
+                locusSnpGroup.visible = true;
+                if (locusFluxParticles) locusFluxParticles.visible = false;
+                if (shapDnaCamera) shapDnaCamera.position.z = 3.8;
+            } else if (mode === 'flux') {
+                // Focus on biochemical energy & mRNA transcript flux
+                locusMachineryGroup.visible = true;
+                locusSnpGroup.visible = true;
+                if (locusFluxParticles) {
+                    locusFluxParticles.visible = true;
+                    locusFluxParticles.material.size = 0.065;
+                }
+                if (shapDnaCamera) shapDnaCamera.position.z = 4.2;
+            } else {
+                // Full functional macromolecular complex
+                locusMachineryGroup.visible = true;
+                locusSnpGroup.visible = true;
+                if (locusFluxParticles) {
+                    locusFluxParticles.visible = true;
+                    locusFluxParticles.material.size = 0.045;
+                }
+                if (shapDnaCamera) shapDnaCamera.position.z = 4.3;
+            }
+        }
+
         window.setShapInteracting = function(val) {
             isShapInteracting = val;
         };
 
+        // ─── Precision Locus Pulsing & Macromolecular Reconfiguration ─
         window.pulseShapLocus = function(idx, isPos, meta, shapVal, isClick, dosageInfo, allMarkers) {
             if (!shapDnaRungs || shapDnaRungs.length === 0) return;
             const candidateRungIndices = [3, 6, 8, 11, 14];
             const targetRungIdx = candidateRungIndices[idx % candidateRungIndices.length];
             const targetRung = shapDnaRungs[targetRungIdx];
-            const pulseHex = isPos ? 0x7A9B6E : 0xB5693F;
+            currentTargetRung = targetRung;
 
-            // Calculate magnitude relative to maximum absolute SHAP value across the loci
+            const pulseHex = isPos ? 0x7A9B6E : 0xB5693F;
+            const pulseGlow = isPos ? 0x8EB97E : 0xD97745;
+            locusShapSign = isPos ? 1 : -1;
+
+            // Determine gene symbol & functional domain type
+            const symbol = meta.symbol || 'Hd1';
+            locusActiveSymbol = symbol;
+            const funcMeta = LOCUS_FUNCTIONAL_METADATA[symbol] || {
+                domainType: 'tf',
+                domainName: 'Chromatin Regulatory Enhancer',
+                mechanism: 'Enhancer motif regulating regional transcriptional activity',
+                motif: 'Major Groove DNA-Binding Helices',
+                fluxType: 'Transcriptional Flux'
+            };
+            locusActiveDomain = funcMeta.domainType;
+
+            // Calculate magnitude relative to maximum absolute SHAP value across loci
             let maxAbs = 25.0;
             if (allMarkers && allMarkers.length > 0) {
                 maxAbs = Math.max(...allMarkers.map(x => Math.abs(x.shap_value))) || 25.0;
             }
             const normMag = Math.min(1.0, Math.max(0.2, Math.abs(shapVal) / maxAbs));
+            locusFluxSpeed = 0.8 + normMag * 1.6;
 
-            // Reset other rungs to quiet structural states
+            // 1. Reset non-queried rungs to calm structural background
             shapDnaRungs.forEach((r, i) => {
                 if (r !== targetRung) {
                     if (r.mesh) {
-                        r.mesh.material.color.setHex(0x22292C);
+                        r.mesh.material.color.setHex(0x1e2629);
                         r.mesh.material.emissive.setHex(0x000000);
                         r.mesh.material.emissiveIntensity = 0;
                         r.targetScale = 0.75;
                     }
-                    if (r.rungMesh) {
-                        r.rungMesh.material.color.setHex(0x1B2124);
-                    }
+                    if (r.base1) r.base1.material.color.setHex(0x222a2e);
+                    if (r.base2) r.base2.material.color.setHex(0x1e2428);
+                    if (r.hBonds) r.hBonds.forEach(hb => hb.material.color.setHex(0x334155));
                 }
             });
 
-            // Highlight and visually center the target rung
-            if (targetRung && targetRung.mesh) {
-                targetRung.mesh.material.color.setHex(pulseHex);
-                targetRung.mesh.material.emissive.setHex(pulseHex);
-                targetRung.mesh.material.emissiveIntensity = 1.8 + normMag * 2.8;
+            // 2. Light up queried locus base-pair and hydrogen bonding pegs
+            if (targetRung) {
+                if (targetRung.mesh) {
+                    targetRung.mesh.material.color.setHex(pulseHex);
+                    targetRung.mesh.material.emissive.setHex(pulseGlow);
+                    targetRung.mesh.material.emissiveIntensity = 1.9 + normMag * 2.8;
 
-                // Scale node according to |SHAP| magnitude
-                const dynamicScale = 1.3 + normMag * 1.5;
-                targetRung.targetScale = dynamicScale;
-                targetRung.mesh.scale.setScalar(dynamicScale * (isClick ? 1.4 : 1.0));
-
-                if (targetRung.rungMesh) {
-                    targetRung.rungMesh.material.color.setHex(pulseHex);
+                    const dynamicScale = 1.35 + normMag * 1.5;
+                    targetRung.targetScale = dynamicScale;
+                    targetRung.mesh.scale.setScalar(dynamicScale * (isClick ? 1.4 : 1.0));
                 }
 
-                // Dolly/rotate camera and pivot so the highlighted rung centers in the viewport
+                if (targetRung.base1) targetRung.base1.material.color.setHex(pulseHex);
+                if (targetRung.base2) targetRung.base2.material.color.setHex(pulseHex);
+                if (targetRung.hBonds) {
+                    targetRung.hBonds.forEach(hb => {
+                        hb.material.color.setHex(pulseGlow);
+                    });
+                }
+
+                // Smoothly focus pivot position & azimuth
                 if (shapDnaPivot) {
                     targetShapRotationY = -targetRung.angle;
                     targetShapPivotY = -targetRung.yPos;
+                }
+
+                // Position macromolecular functional machinery directly at locus midpoint
+                if (locusMachineryGroup) {
+                    locusMachineryGroup.position.copy(targetRung.midPoint);
+                    locusMachineryGroup.rotation.y = targetRung.angle;
+
+                    // Switch active sub-complex based on gene functional domain
+                    const complexes = ['machinery_tf', 'machinery_enzyme', 'machinery_gprotein', 'machinery_panicle', 'machinery_channel'];
+                    const targetName = `machinery_${funcMeta.domainType}`;
+                    complexes.forEach(name => {
+                        const child = locusMachineryGroup.getObjectByName(name);
+                        if (child) child.visible = (name === targetName);
+                    });
+                }
+
+                // Position SNP Allele Dosage Halo at locus midpoint
+                if (locusSnpGroup) {
+                    locusSnpGroup.position.copy(targetRung.midPoint);
+                    locusSnpGroup.rotation.y = targetRung.angle;
+
+                    // Reconfigure dosage ring colors and scale based on genotype
+                    const isAlt = dosageInfo && dosageInfo.type === 'alt';
+                    const isHet = dosageInfo && dosageInfo.type === 'het';
+
+                    locusResonanceRings.forEach((ring, rIdx) => {
+                        ring.material.color.setHex(pulseGlow);
+                        if (isAlt) {
+                            ring.scale.setScalar(1.2 + rIdx * 0.2);
+                            ring.material.opacity = 0.85;
+                        } else if (isHet) {
+                            ring.scale.setScalar(1.0 + rIdx * 0.15);
+                            ring.material.opacity = 0.65;
+                        } else {
+                            ring.scale.setScalar(0.9 + rIdx * 0.1);
+                            ring.material.opacity = 0.50;
+                        }
+                    });
+                }
+
+                // Update Localized Point Light
+                if (locusPointLight) {
+                    locusPointLight.color.setHex(pulseGlow);
+                    locusPointLight.intensity = 3.5 + normMag * 3.0;
+                    locusPointLight.position.set(0, targetRung.yPos, 0.7);
+                }
+
+                // Update Biochemical Particle Flux Colors
+                if (locusFluxParticles && locusFluxParticles.geometry) {
+                    const colAttr = locusFluxParticles.geometry.attributes.color;
+                    const c = new THREE.Color(pulseGlow);
+                    for (let p = 0; p < colAttr.count; p++) {
+                        c.toArray(colAttr.array, p * 3);
+                    }
+                    colAttr.needsUpdate = true;
                 }
 
                 // Trigger single radial pulse on selection (click)
@@ -9121,7 +9878,26 @@
                 }
             }
 
-            // 1. Update Chromosome Ideogram Strip
+            // 3. Update In-Viewport HUD Badge
+            const hudSymbol = document.getElementById('locus-hud-symbol');
+            if (hudSymbol) {
+                hudSymbol.textContent = symbol;
+                hudSymbol.style.color = isPos ? '#8EB97E' : '#D97745';
+                hudSymbol.style.borderColor = isPos ? 'rgba(122, 155, 110, 0.35)' : 'rgba(181, 105, 63, 0.35)';
+                hudSymbol.style.background = isPos ? 'rgba(122, 155, 110, 0.18)' : 'rgba(181, 105, 63, 0.18)';
+            }
+
+            const hudDomain = document.getElementById('locus-hud-domain');
+            if (hudDomain) {
+                hudDomain.textContent = funcMeta.domainName;
+            }
+
+            const hudMech = document.getElementById('locus-hud-mechanism');
+            if (hudMech) {
+                hudMech.textContent = funcMeta.mechanism;
+            }
+
+            // 4. Update Chromosome Ideogram Strip
             const chromNum = meta.chrom ? parseInt(meta.chrom.replace(/\D/g, '')) || 3 : 3;
             const chrData = RICE_CHR_META[chromNum] || RICE_CHR_META[3];
             const rawPos = parseInt(String(meta.pos).replace(/,/g, '').replace(/\D/g, '')) || 31725840;
@@ -9151,7 +9927,7 @@
             const ideoQtelLabel = document.getElementById('ideogram-qtel-label');
             if (ideoQtelLabel) ideoQtelLabel.textContent = `${totalMb} Mb (q-tel)`;
 
-            // 2. Update 4-row Precision Readout Block
+            // 5. Update Precision Readout Block
             const readoutLocus = document.getElementById('readout-locus');
             if (readoutLocus) {
                 readoutLocus.innerHTML = `${meta.chrom} &bull; ${rawPos.toLocaleString()} bp <span class="readout-subval">(${meta.locusId || ''})</span>`;
@@ -9174,10 +9950,10 @@
                 readoutShap.textContent = `${sign}${shapVal.toFixed(2)} kg/ha`;
             }
 
-            // 3. Update Status Caption
+            // 6. Update Status Caption
             const statusCap = document.getElementById('inspector-status-caption');
             if (statusCap) {
-                statusCap.textContent = `Showing: ${meta.symbol} — click another row to inspect its locus`;
+                statusCap.textContent = `Showing: ${symbol} (${funcMeta.domainName}) — click another row to inspect its locus`;
             }
 
             if (window.pulseHeroDna) {
