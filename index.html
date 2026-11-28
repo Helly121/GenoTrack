@@ -1436,23 +1436,361 @@
             color: var(--ink-secondary);
         }
 
-        /* Stat Cards: 3 cards across with generous breathing room */
+        /* ── SHAP Executive Summary Cards ── */
         .shap-summary-strip {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
+            margin-bottom: 6px;
         }
 
         .shap-summary-card {
             background: var(--bg-raised);
             border: 1px solid var(--line);
             border-radius: 6px;
-            padding: 16px 18px;
+            padding: 14px 18px;
             display: flex;
             flex-direction: column;
+            gap: 4px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, border-color 0.2s ease;
+            position: relative;
+        }
+
+        .shap-summary-card:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+            transform: translateY(-1px);
+        }
+
+        .shap-summary-card.card-positive {
+            border-left: 3px solid var(--accent-moss);
+        }
+
+        .shap-summary-card.card-negative {
+            border-left: 3px solid var(--accent-clay);
+        }
+
+        .shap-summary-card.card-net {
+            border-left: 3px solid #38bdf8;
+        }
+
+        .summary-card-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--ink-secondary);
+            font-weight: 500;
+        }
+
+        .summary-gene-name {
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .summary-gene-val {
+            font-family: var(--font-mono);
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin: 2px 0;
+            line-height: 1.1;
+        }
+
+        .summary-gene-val.val-moss {
+            color: #8eb97e;
+        }
+
+        .summary-gene-val.val-clay {
+            color: #d97745;
+        }
+
+        .summary-gene-sub {
+            font-family: var(--font-sans);
+            font-size: 11px;
+            color: var(--ink-secondary);
+            line-height: 1.3;
+        }
+
+        /* ── SHAP Educational Guide Banner ── */
+        .shap-guide-banner {
+            background: rgba(14, 18, 20, 0.7);
+            border: 1px solid var(--line);
+            border-left: 3px solid #7A9B6E;
+            border-radius: 4px;
+            padding: 9px 13px;
+            font-family: var(--font-sans);
+            font-size: 11.5px;
+            color: var(--ink-secondary);
+            line-height: 1.45;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shap-guide-banner strong {
+            color: var(--ink-primary);
+            font-weight: 600;
+        }
+
+        /* ── SHAP Attribution Table ── */
+        .ent-data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--bg-raised);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            overflow: hidden;
+            font-size: 13px;
+        }
+
+        .ent-data-table thead th {
+            font-family: var(--font-sans);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--ink-secondary);
+            text-align: left;
+            padding: 10px 14px;
+            background: #0f1416;
+            border-bottom: 1px solid var(--line);
+            white-space: nowrap;
+        }
+
+        .ent-data-row {
+            cursor: pointer;
+            transition: background 0.15s ease, border-left-color 0.15s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .ent-data-row td {
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            vertical-align: middle;
+        }
+
+        .ent-data-row:last-child td {
+            border-bottom: none;
+        }
+
+        .ent-data-row:hover {
+            background: #141b1e;
+        }
+
+        .ent-data-row.active-row {
+            background: #172226 !important;
+        }
+
+        .ent-data-row.row-positive.active-row {
+            border-left: 3px solid #8eb97e !important;
+        }
+
+        .ent-data-row.row-negative.active-row {
+            border-left: 3px solid #d97745 !important;
+        }
+
+        /* Column 1: Candidate Gene & Trait */
+        .gene-title-line {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 4px;
+        }
+
+        .gene-symbol-bold {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 700;
+            color: #8eb97e;
+            background: rgba(122, 155, 110, 0.16);
+            border: 1px solid rgba(122, 155, 110, 0.35);
+            border-radius: 3px;
+            padding: 1px 6px;
+            line-height: 1.2;
+            letter-spacing: -0.2px;
+        }
+
+        .row-negative .gene-symbol-bold {
+            color: #d97745;
+            background: rgba(181, 105, 63, 0.16);
+            border-color: rgba(181, 105, 63, 0.35);
+        }
+
+        .trait-category-plain {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .gene-trait-desc {
+            font-family: var(--font-sans);
+            font-size: 11px;
+            color: var(--ink-secondary);
+            line-height: 1.35;
+            opacity: 0.85;
+            max-width: 250px;
+        }
+
+        /* Column 2: Locus / Chr */
+        .locus-chrom-data {
+            font-family: var(--font-sans);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-primary);
+        }
+
+        .locus-coord-data {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--ink-secondary);
+            margin-top: 2px;
+        }
+
+        .locus-snp-data {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: #7A9B6E;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        /* Column 3: Genotype & Dosage */
+        .dosage-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .dosage-notation {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 3px;
+            width: fit-content;
+            line-height: 1.2;
+        }
+
+        .dosage-ref {
+            background: rgba(122, 155, 110, 0.16);
+            color: #8eb97e;
+            border: 1px solid rgba(122, 155, 110, 0.3);
+        }
+
+        .dosage-alt {
+            background: rgba(181, 105, 63, 0.16);
+            color: #d97745;
+            border: 1px solid rgba(181, 105, 63, 0.3);
+        }
+
+        .dosage-het {
+            background: rgba(234, 179, 8, 0.16);
+            color: #eab308;
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+
+        .dosage-desc {
+            font-family: var(--font-sans);
+            font-size: 10.5px;
+            color: var(--ink-secondary);
+            white-space: nowrap;
+        }
+
+        /* Column 4: Divergent SHAP Horizontal Waterfall Bar */
+        .divergent-cell-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+            min-width: 180px;
+        }
+
+        .divergent-bar-strip {
+            display: grid;
+            grid-template-columns: 54px 1fr 54px;
+            align-items: center;
             gap: 6px;
-            box-shadow: none;
+        }
+
+        .divergent-num-left {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #d97745;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .divergent-num-right {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            font-weight: 600;
+            color: #8eb97e;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        .divergent-num-empty {
+            visibility: hidden;
+        }
+
+        .divergent-track-wrap {
+            position: relative;
+            width: 100%;
+            height: 13px;
+            background: #090e10;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .divergent-zero-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.35);
+            z-index: 2;
+        }
+
+        .divergent-bar-fill {
+            position: absolute;
+            top: 1px;
+            bottom: 1px;
+            border-radius: 2px;
+            transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .bar-fill-moss {
+            background: linear-gradient(90deg, #5b7e51, #8eb97e);
+            box-shadow: 0 0 8px rgba(122, 155, 110, 0.4);
+        }
+
+        .bar-fill-clay {
+            background: linear-gradient(90deg, #d97745, #b5693f);
+            box-shadow: 0 0 8px rgba(181, 105, 63, 0.4);
+        }
+
+        .divergent-axis-row {
+            display: grid;
+            grid-template-columns: 54px 1fr 54px;
+            gap: 6px;
+            margin-top: 1px;
+        }
+
+        .divergent-axis-labels {
+            display: flex;
+            justify-content: space-between;
+            font-family: var(--font-mono);
+            font-size: 8.5px;
+            color: var(--ink-secondary);
+            opacity: 0.65;
         }
 
         /* ── Dedicated 3D Genomic Locus Inspector: Side-by-Side Master-Detail Grid ── */
