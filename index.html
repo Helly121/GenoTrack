@@ -1649,6 +1649,7 @@
             font-size: 11px;
             color: var(--ink-secondary);
             margin-top: 2px;
+            white-space: nowrap;
         }
 
         .locus-snp-data {
@@ -1712,9 +1713,9 @@
 
         .divergent-bar-strip {
             display: grid;
-            grid-template-columns: 54px 1fr 54px;
+            grid-template-columns: 80px 1fr 80px;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
         }
 
         .divergent-num-left {
@@ -1779,8 +1780,8 @@
 
         .divergent-axis-row {
             display: grid;
-            grid-template-columns: 54px 1fr 54px;
-            gap: 6px;
+            grid-template-columns: 80px 1fr 80px;
+            gap: 8px;
             margin-top: 1px;
         }
 
@@ -1790,13 +1791,18 @@
             font-family: var(--font-mono);
             font-size: 8.5px;
             color: var(--ink-secondary);
-            opacity: 0.65;
+            opacity: 0.75;
+            white-space: nowrap;
+        }
+
+        .divergent-axis-labels span {
+            white-space: nowrap;
         }
 
         /* ── Dedicated 3D Genomic Locus Inspector: Side-by-Side Master-Detail Grid ── */
         .shap-split-grid {
             display: grid;
-            grid-template-columns: minmax(520px, 1.25fr) minmax(380px, 1fr);
+            grid-template-columns: minmax(0, 1fr) 330px;
             gap: 20px;
             align-items: start;
             margin-top: 2px;
@@ -1819,10 +1825,10 @@
             background: var(--bg-raised);
             border: 1px solid var(--line);
             border-radius: 6px;
-            padding: 14px 16px;
+            padding: 12px 14px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
             box-shadow: none;
             margin-top: 0;
         }
@@ -1845,7 +1851,7 @@
         .inspector-3d-viewport {
             position: relative;
             width: 100%;
-            height: 250px;
+            height: 215px;
             background: #0b1012;
             border: 1px solid var(--line);
             border-radius: 5px;
@@ -3817,10 +3823,10 @@
                             <table class="ent-data-table" id="ent-shap-table">
                                 <thead>
                                     <tr>
-                                        <th style="width:230px;">Candidate gene &amp; trait</th>
-                                        <th style="width:110px;"><span class="term-link" onclick="window.navigateToGlossary('locus')" title="Click to view definition">Locus</span> / Chr</th>
-                                        <th style="width:140px;"><span class="term-link" onclick="window.navigateToGlossary('genotype')" title="Click to view definition">Genotype</span> &amp; <span class="term-link" onclick="window.navigateToGlossary('dosage')" title="Click to view definition">dosage</span></th>
-                                        <th><span class="term-link" onclick="window.navigateToGlossary('shap')" title="Click to view definition">SHAP</span> contribution</th>
+                                        <th style="width: 29%; min-width: 190px;">Candidate gene &amp; trait</th>
+                                        <th style="width: 17%; min-width: 125px;"><span class="term-link" onclick="window.navigateToGlossary('locus')" title="Click to view definition">Locus</span> / Chr</th>
+                                        <th style="width: 20%; min-width: 135px;"><span class="term-link" onclick="window.navigateToGlossary('genotype')" title="Click to view definition">Genotype</span> &amp; <span class="term-link" onclick="window.navigateToGlossary('dosage')" title="Click to view definition">dosage</span></th>
+                                        <th style="width: 34%; min-width: 240px;"><span class="term-link" onclick="window.navigateToGlossary('shap')" title="Click to view definition">SHAP</span> contribution</th>
                                     </tr>
                                 </thead>
                                 <tbody id="ent-shap-tbody">
@@ -9173,12 +9179,12 @@
             const canvas = document.getElementById('shap-dna-canvas');
             if (!container || !canvas) return;
 
-            const width = container.clientWidth || 360;
-            const height = container.clientHeight || 270;
+            const width = container.clientWidth || 330;
+            const height = container.clientHeight || 215;
 
             shapDnaScene = new THREE.Scene();
             shapDnaCamera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-            shapDnaCamera.position.set(0, 0, 4.3);
+            shapDnaCamera.position.set(0, 0, 4.35);
 
             shapDnaRenderer = new THREE.WebGLRenderer({
                 canvas: canvas,
@@ -9202,7 +9208,7 @@
             shapDnaScene.add(fillLight);
 
             // Localized locus spotlight highlighting active functional machinery
-            locusPointLight = new THREE.PointLight(0x7A9B6E, 3.5, 3.2);
+            locusPointLight = new THREE.PointLight(0x7A9B6E, 2.6, 2.8);
             locusPointLight.position.set(0, 0, 0.6);
             shapDnaScene.add(locusPointLight);
 
@@ -9337,7 +9343,7 @@
 
                 // Node / SNP marker hub at midpoint
                 const isCandidateLocus = candidateRungIndices.includes(j);
-                const nodeGeo = new THREE.IcosahedronGeometry(0.042, 1);
+                const nodeGeo = new THREE.IcosahedronGeometry(0.030, 1);
                 const nodeMat = new THREE.MeshStandardMaterial({
                     color: isCandidateLocus ? 0x7A9B6E : 0x1e2629,
                     emissive: isCandidateLocus ? 0x3A5232 : 0x000000,
@@ -9892,9 +9898,9 @@
                     targetRung.mesh.material.emissive.setHex(pulseGlow);
                     targetRung.mesh.material.emissiveIntensity = 1.9 + normMag * 2.8;
 
-                    const dynamicScale = 1.35 + normMag * 1.5;
+                    const dynamicScale = 1.05 + normMag * 0.70;
                     targetRung.targetScale = dynamicScale;
-                    targetRung.mesh.scale.setScalar(dynamicScale * (isClick ? 1.4 : 1.0));
+                    targetRung.mesh.scale.setScalar(dynamicScale * (isClick ? 1.25 : 1.0));
                 }
 
                 if (targetRung.base1) targetRung.base1.material.color.setHex(pulseHex);
@@ -9937,7 +9943,7 @@
                     locusResonanceRings.forEach((ring, rIdx) => {
                         ring.material.color.setHex(pulseGlow);
                         if (isAlt) {
-                            ring.scale.setScalar(1.2 + rIdx * 0.2);
+                            ring.scale.setScalar(1.05 + rIdx * 0.15);
                             ring.material.opacity = 0.85;
                         } else if (isHet) {
                             ring.scale.setScalar(1.0 + rIdx * 0.15);
@@ -9952,7 +9958,7 @@
                 // Update Localized Point Light
                 if (locusPointLight) {
                     locusPointLight.color.setHex(pulseGlow);
-                    locusPointLight.intensity = 3.5 + normMag * 3.0;
+                    locusPointLight.intensity = 2.4 + normMag * 1.6;
                     locusPointLight.position.set(0, targetRung.yPos, 0.7);
                 }
 
