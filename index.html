@@ -1455,17 +1455,38 @@
             box-shadow: none;
         }
 
-        /* ── Dedicated 3D Genomic Locus Inspector Card ── */
+        /* ── Dedicated 3D Genomic Locus Inspector: Side-by-Side Master-Detail Grid ── */
+        .shap-split-grid {
+            display: grid;
+            grid-template-columns: minmax(520px, 1.25fr) minmax(380px, 1fr);
+            gap: 20px;
+            align-items: start;
+            margin-top: 2px;
+        }
+
+        .shap-table-column {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .shap-inspector-column {
+            position: sticky;
+            top: 14px;
+            display: flex;
+            flex-direction: column;
+        }
+
         .shap-inspector-card {
             background: var(--bg-raised);
             border: 1px solid var(--line);
             border-radius: 6px;
-            padding: 18px 20px;
-            margin-top: 24px;
+            padding: 14px 16px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 10px;
             box-shadow: none;
+            margin-top: 0;
         }
 
         .inspector-card-header {
@@ -1473,36 +1494,23 @@
             justify-content: space-between;
             align-items: baseline;
             border-bottom: 1px solid var(--line);
-            padding-bottom: 10px;
+            padding-bottom: 8px;
         }
 
         .inspector-status-caption {
             font-family: var(--font-sans);
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--ink-secondary);
             letter-spacing: normal;
-        }
-
-        .inspector-grid {
-            display: grid;
-            grid-template-columns: 360px 1fr;
-            gap: 22px;
-            align-items: stretch;
-        }
-
-        .inspector-viewport-col {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
         }
 
         .inspector-3d-viewport {
             position: relative;
             width: 100%;
-            height: 270px;
+            height: 250px;
             background: #0b1012;
             border: 1px solid var(--line);
-            border-radius: 6px;
+            border-radius: 5px;
             overflow: hidden;
             display: flex;
             align-items: center;
@@ -1635,30 +1643,15 @@
             border-radius: 3px;
         }
 
-        .inspector-caption {
-            font-family: var(--font-sans);
-            font-size: 11px;
-            color: var(--ink-secondary);
-            line-height: 1.4;
-            opacity: 0.85;
-        }
-
-        .inspector-details-col {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 14px;
-        }
-
         /* Chromosome Ideogram Strip */
         .ideogram-container {
             background: var(--bg-base);
             border: 1px solid var(--line);
             border-radius: 4px;
-            padding: 11px 14px;
+            padding: 9px 12px;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 6px;
         }
 
         .ideogram-header {
@@ -1669,29 +1662,29 @@
 
         .ideogram-title {
             font-family: var(--font-sans);
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 500;
             color: var(--ink-primary);
         }
 
         .ideogram-meta {
             font-family: var(--font-mono);
-            font-size: 11px;
+            font-size: 10.5px;
             color: var(--ink-secondary);
         }
 
         .ideogram-track-wrap {
             position: relative;
-            padding: 4px 0;
+            padding: 3px 0;
         }
 
         .ideogram-track {
             position: relative;
             width: 100%;
-            height: 12px;
+            height: 10px;
             background: #0E1214;
             border: 1px solid var(--line);
-            border-radius: 6px;
+            border-radius: 5px;
             overflow: visible;
         }
 
@@ -1699,7 +1692,7 @@
             position: absolute;
             top: -2px;
             bottom: -2px;
-            width: 6px;
+            width: 5px;
             background: #192022;
             border-left: 1px solid var(--line);
             border-right: 1px solid var(--line);
@@ -1709,9 +1702,9 @@
 
         .ideogram-tick {
             position: absolute;
-            top: -5px;
+            top: -4px;
             width: 3px;
-            height: 22px;
+            height: 18px;
             border-radius: 2px;
             transform: translateX(-50%);
             transition: left 0.45s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
@@ -1732,317 +1725,76 @@
             display: flex;
             justify-content: space-between;
             font-family: var(--font-mono);
-            font-size: 10px;
+            font-size: 9.5px;
             color: var(--ink-secondary);
             opacity: 0.7;
         }
 
-        /* Precision Readout Table */
+        /* Precision Readout 2x2 Grid */
         .inspector-readout-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
             background: var(--bg-base);
             border: 1px solid var(--line);
             border-radius: 4px;
-            padding: 12px 14px;
+            padding: 9px 12px;
         }
 
         .readout-row {
             display: flex;
-            align-items: baseline;
-            gap: 14px;
-            font-size: 13px;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .readout-label {
             font-family: var(--font-sans);
-            font-size: 12px;
+            font-size: 10px;
             color: var(--ink-secondary);
-            min-width: 65px;
-            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
 
         .readout-val {
             font-family: var(--font-mono);
-            font-size: 13px;
+            font-size: 12px;
             color: var(--ink-primary);
             font-weight: 500;
         }
 
         .readout-subval {
             font-family: var(--font-sans);
-            font-size: 12px;
+            font-size: 10.5px;
             color: var(--ink-secondary);
             font-weight: 400;
-            margin-left: 4px;
         }
 
-        .summary-card-tag {
+        .inspector-caption {
             font-family: var(--font-sans);
-            font-size: 12px;
+            font-size: 10.5px;
             color: var(--ink-secondary);
-            font-weight: 400;
-            text-transform: none;
-            letter-spacing: normal;
+            line-height: 1.35;
+            opacity: 0.8;
         }
 
-        .summary-gene-name {
-            font-family: var(--font-sans);
-            font-size: 18px;
-            font-weight: 500;
-            color: var(--ink-primary);
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .summary-gene-val {
-            font-family: var(--font-mono);
-            font-size: 24px;
-            font-weight: 500;
-            line-height: 1.2;
-            letter-spacing: -0.02em;
-        }
-
-        .val-moss { color: var(--accent-moss) !important; }
-        .val-clay { color: var(--accent-clay) !important; }
-        .val-amber { color: var(--accent-amber) !important; }
-        .data-mono { font-family: var(--font-mono); }
-
-        .summary-gene-sub {
-            font-family: var(--font-sans);
-            font-size: 12px;
-            color: var(--ink-secondary);
-            margin-top: 2px;
-        }
-
-        .shap-guide-banner {
-            padding: 10px 16px;
-            background: var(--bg-raised);
-            border: 1px solid var(--line);
-            border-radius: 4px;
-            font-family: var(--font-sans);
-            font-size: 12px;
-            color: var(--ink-secondary);
-            line-height: 1.5;
-            margin-bottom: 20px;
-        }
-
-        /* ── SHAP Data Table ── */
-        .ent-data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 14px;
-            background: transparent;
-        }
-
-        .ent-data-table th {
-            font-family: var(--font-sans);
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--ink-secondary);
-            text-align: left;
-            padding: 12px 16px;
-            background: var(--bg-raised);
-            border-top: 1px solid var(--line);
-            border-bottom: 1px solid var(--line);
-            text-transform: none;
-            letter-spacing: normal;
-        }
-
-        .ent-data-table td {
-            padding: 13px 16px;
-            border-bottom: 1px solid var(--line);
-            vertical-align: middle;
-        }
-
-        .ent-data-row {
-            transition: background-color 0.15s ease, border-left-color 0.15s ease;
-            cursor: pointer;
-            border-left: 2px solid transparent;
-        }
-
-        .ent-data-row:hover,
+        /* Active Row Highlighting for Synchronized 3D Inspection */
         .ent-data-row.active-row {
-            background-color: var(--bg-raised);
+            background-color: rgba(122, 155, 110, 0.08) !important;
         }
-
-        .ent-data-row.row-positive:hover,
         .ent-data-row.row-positive.active-row {
-            border-left: 2px solid var(--accent-moss);
+            border-left: 3px solid var(--accent-moss) !important;
         }
-
-        .ent-data-row.row-negative:hover,
         .ent-data-row.row-negative.active-row {
-            border-left: 2px solid var(--accent-clay);
+            border-left: 3px solid var(--accent-clay) !important;
         }
 
-        /* Explicit cursor pointer affordances */
-        .ent-select,
-        .ent-select-field,
-        #ent-genotype-select,
-        #ent-env-select {
-            cursor: pointer;
-        }
-
-        /* Cell 1: Gene & Trait */
-        .gene-title-line {
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            margin-bottom: 2px;
-        }
-
-        .gene-symbol-bold {
-            font-family: var(--font-sans);
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--ink-primary);
-        }
-
-        .trait-category-plain {
-            font-family: var(--font-sans);
-            font-size: 13px;
-            color: var(--ink-secondary);
-            font-weight: 400;
-        }
-
-        .gene-trait-desc {
-            font-family: var(--font-sans);
-            font-size: 12px;
-            color: var(--ink-secondary);
-            line-height: 1.4;
-        }
-
-        /* Cell 2: Locus / Chr */
-        .locus-chrom-data {
-            font-family: var(--font-mono);
-            font-size: 13px;
-            color: var(--ink-secondary);
-            margin-bottom: 2px;
-        }
-
-        .locus-coord-data {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            color: var(--ink-secondary);
-            opacity: 0.85;
-        }
-
-        .locus-snp-data {
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--ink-secondary);
-            opacity: 0.65;
-        }
-
-        /* Cell 3: Genotype & Allele Dosage */
-        .dosage-cell {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .dosage-notation {
-            font-family: var(--font-mono);
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .dosage-alt { color: var(--accent-moss); }
-        .dosage-ref { color: var(--ink-secondary); }
-        .dosage-het { color: var(--accent-amber); }
-
-        .dosage-desc {
-            font-family: var(--font-sans);
-            font-size: 12px;
-            color: var(--ink-secondary);
-        }
-
-        /* Cell 4: Diverging SHAP Bar */
-        .divergent-cell-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-            width: 100%;
-        }
-
-        .divergent-bar-strip {
-            display: grid;
-            grid-template-columns: 110px 1fr 110px;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .divergent-num-left {
-            font-family: var(--font-mono);
-            font-size: 13px;
-            font-weight: 500;
-            text-align: right;
-            color: var(--accent-clay);
-            white-space: nowrap;
-        }
-
-        .divergent-num-right {
-            font-family: var(--font-mono);
-            font-size: 13px;
-            font-weight: 500;
-            text-align: left;
-            color: var(--accent-moss);
-            white-space: nowrap;
-        }
-
-        .divergent-num-empty {
-            visibility: hidden;
-        }
-
-        .divergent-track-wrap {
-            position: relative;
-            width: 100%;
-            height: 8px;
-            background: #14181A;
-            border: 1px solid var(--line);
-            border-radius: 2px;
-            overflow: visible;
-        }
-
-        .divergent-zero-line {
-            position: absolute;
-            left: 50%;
-            top: -3px;
-            bottom: -3px;
-            width: 1px;
-            background: var(--ink-secondary);
-            opacity: 0.5;
-            z-index: 2;
-            transform: translateX(-50%);
-        }
-
-        .divergent-bar-fill {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1), left 0.45s cubic-bezier(0.16, 1, 0.3, 1), right 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .bar-fill-moss { background-color: var(--accent-moss); }
-        .bar-fill-clay { background-color: var(--accent-clay); }
-
-        .divergent-axis-row {
-            display: grid;
-            grid-template-columns: 110px 1fr 110px;
-            gap: 12px;
-        }
-
-        .divergent-axis-labels {
-            display: flex;
-            justify-content: space-between;
-            font-family: var(--font-mono);
-            font-size: 11px;
-            color: var(--ink-secondary);
-            opacity: 0.7;
-            margin-top: 1px;
+        @media (max-width: 1180px) {
+            .shap-split-grid {
+                grid-template-columns: 1fr;
+            }
+            .shap-inspector-column {
+                position: static;
+            }
         }
 
         /* Subtle Connector SVG */
@@ -3716,34 +3468,37 @@
                         </div>
                     </div>
 
-                    <div class="shap-guide-banner">
-                        <span><strong>Understanding SHAP values:</strong> Bars extending right show positive yield contribution from candidate alleles; bars extending left indicate yield drag under this environment relative to trial average.</span>
-                    </div>
+                    <!-- Side-by-Side Master-Detail Grid: Table on Left, 3D Locus Inspector on Right -->
+                    <div class="shap-split-grid">
+                        <!-- LEFT COLUMN: Candidate Genes Attribution Table -->
+                        <div class="shap-table-column">
+                            <div class="shap-guide-banner">
+                                <span><strong>Understanding SHAP values:</strong> Bars extending right show positive yield contribution from candidate alleles; bars extending left indicate yield drag under this environment relative to trial average.</span>
+                            </div>
 
-                    <table class="ent-data-table" id="ent-shap-table">
-                        <thead>
-                            <tr>
-                                <th style="width:280px;">Candidate gene &amp; agronomic <span class="term-link" onclick="window.navigateToGlossary('phenotype')" title="Click to view definition">trait</span></th>
-                                <th style="width:130px;"><span class="term-link" onclick="window.navigateToGlossary('locus')" title="Click to view definition">Locus</span> / Chr</th>
-                                <th style="width:190px;"><span class="term-link" onclick="window.navigateToGlossary('genotype')" title="Click to view definition">Genotype</span> &amp; <span class="term-link" onclick="window.navigateToGlossary('dosage')" title="Click to view definition">allele dosage</span></th>
-                                <th><span class="term-link" onclick="window.navigateToGlossary('shap')" title="Click to view definition">SHAP</span> yield contribution (kg/ha)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ent-shap-tbody">
-                            <!-- Populated dynamically via JS -->
-                        </tbody>
-                    </table>
-
-                    <!-- Dedicated 3D Genomic Locus Inspector: Full-width panel beneath data table -->
-                    <div class="shap-inspector-card" id="shap-inspector-card">
-                        <div class="inspector-card-header">
-                            <div class="summary-card-tag">3D Genomic Locus Inspector &bull; Local Chromosome Neighborhood</div>
-                            <div class="inspector-status-caption" id="inspector-status-caption">Showing: Hd1 &mdash; click another row to inspect its locus</div>
+                            <table class="ent-data-table" id="ent-shap-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:230px;">Candidate gene &amp; trait</th>
+                                        <th style="width:110px;"><span class="term-link" onclick="window.navigateToGlossary('locus')" title="Click to view definition">Locus</span> / Chr</th>
+                                        <th style="width:140px;"><span class="term-link" onclick="window.navigateToGlossary('genotype')" title="Click to view definition">Genotype</span> &amp; <span class="term-link" onclick="window.navigateToGlossary('dosage')" title="Click to view definition">dosage</span></th>
+                                        <th><span class="term-link" onclick="window.navigateToGlossary('shap')" title="Click to view definition">SHAP</span> contribution</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ent-shap-tbody">
+                                    <!-- Populated dynamically via JS -->
+                                </tbody>
+                            </table>
                         </div>
-                        
-                        <div class="inspector-grid">
-                            <!-- 3D Helix Viewport Column -->
-                            <div class="inspector-viewport-col">
+
+                        <!-- RIGHT COLUMN: Dedicated 3D Genomic Locus Inspector (Companion View) -->
+                        <div class="shap-inspector-column">
+                            <div class="shap-inspector-card" id="shap-inspector-card">
+                                <div class="inspector-card-header">
+                                    <div class="summary-card-tag">3D Genomic Locus Inspector</div>
+                                    <div class="inspector-status-caption" id="inspector-status-caption">Showing: Hd1 &mdash; click row to switch</div>
+                                </div>
+                                
                                 <div class="inspector-3d-viewport" id="shap-dna-viewport">
                                     <canvas id="shap-dna-canvas"></canvas>
 
@@ -3769,18 +3524,12 @@
                                         <span>Drag to rotate</span>
                                     </div>
                                 </div>
-                                <div class="inspector-caption">
-                                    Functional molecular locus window &bull; macromolecular machinery, SNP base-pair &amp; allelic effect flux
-                                </div>
-                            </div>
 
-                            <!-- Genomic Context & Readout Column -->
-                            <div class="inspector-details-col">
                                 <!-- Chromosome Ideogram Strip -->
                                 <div class="ideogram-container">
                                     <div class="ideogram-header">
                                         <span class="ideogram-title" id="ideogram-title">Chromosome 3 Ideogram</span>
-                                        <span class="ideogram-meta" id="ideogram-meta">31,725,840 bp / 36.41 Mb &bull; 87.1% position</span>
+                                        <span class="ideogram-meta" id="ideogram-meta">31,725,840 bp / 36.41 Mb &bull; 87.1%</span>
                                     </div>
                                     <div class="ideogram-track-wrap">
                                         <div class="ideogram-track">
@@ -3795,7 +3544,7 @@
                                     </div>
                                 </div>
 
-                                <!-- Precision Readout Table -->
+                                <!-- Precision Readout Grid (2x2 Compact Flow) -->
                                 <div class="inspector-readout-grid">
                                     <div class="readout-row">
                                         <span class="readout-label">Locus</span>
@@ -3810,12 +3559,17 @@
                                         <span class="readout-val" id="readout-genotype">Ref/Ref <span class="readout-subval">(Homozygous Reference)</span></span>
                                     </div>
                                     <div class="readout-row">
-                                        <span class="readout-label">SHAP</span>
+                                        <span class="readout-label">SHAP Effect</span>
                                         <span class="readout-val val-moss data-mono" id="readout-shap">+21.83 kg/ha</span>
                                     </div>
                                 </div>
+
+                                <div class="inspector-caption">
+                                    Local chromosome window &bull; macromolecular machinery &amp; allelic effect flux
+                                </div>
                             </div>
                         </div>
+                    </div>
                 </section>
 
                 <!-- SECTION 5: Closed-Loop Lifecycle & Retraining Simulation (Virtual Breeding Program) -->
@@ -9642,16 +9396,21 @@
             }
             animateShapDna();
 
-            // Resize Observer
-            window.addEventListener('resize', () => {
+            // Dynamic Resize Observer for Smooth Split Layout Adaptation
+            const updateCanvasSize = () => {
                 if (!container || !shapDnaRenderer || !shapDnaCamera) return;
                 const newW = container.clientWidth || 360;
-                const newH = container.clientHeight || 270;
+                const newH = container.clientHeight || 250;
                 shapDnaCamera.aspect = newW / newH;
                 shapDnaCamera.updateProjectionMatrix();
                 shapDnaRenderer.setSize(newW, newH);
                 shapDnaRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-            });
+            };
+            window.addEventListener('resize', updateCanvasSize);
+            if (window.ResizeObserver) {
+                const ro = new ResizeObserver(updateCanvasSize);
+                ro.observe(container);
+            }
         }
 
         // ─── Interactive Orbit Drag Controls ─────────────────────────
