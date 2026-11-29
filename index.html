@@ -3618,15 +3618,21 @@
                         <span class="hint">Climate norms</span>
                     </label>
                     <select id="ent-env-select" class="ent-select-box">
-                        <option value="2011_DS" selected>2011 Dry Season (Optimal High Solar)</option>
-                        <option value="2009_WS">2009 Wet Season (Monsoon Stress)</option>
-                        <option value="2009_DS">2009 Dry Season</option>
-                        <option value="2010_DS">2010 Dry Season</option>
-                        <option value="2010_WS">2010 Wet Season</option>
-                        <option value="2011_WS">2011 Wet Season</option>
-                        <option value="2012_DS">2012 Dry Season</option>
-                        <option value="2012_WS">2012 Wet Season</option>
-                        <option value="across_environments">Across Environments (Broad Average)</option>
+                        <optgroup label="Active Virtual Breeding Horizon (2026–2033 Simulated)">
+                            <option value="2026_DS">2026 Dry Season (Active Harvest Season · Tick 0)</option>
+                            <option value="2026_WS">2026 Wet Season (Forecasted Monsoon · Tick 1)</option>
+                        </optgroup>
+                        <optgroup label="Historical IRRI Benchmark Trials (2009–2012)">
+                            <option value="2011_DS" selected>2011 Dry Season (Optimal High Solar)</option>
+                            <option value="2009_WS">2009 Wet Season (Monsoon Stress)</option>
+                            <option value="2009_DS">2009 Dry Season</option>
+                            <option value="2010_DS">2010 Dry Season</option>
+                            <option value="2010_WS">2010 Wet Season</option>
+                            <option value="2011_WS">2011 Wet Season</option>
+                            <option value="2012_DS">2012 Dry Season</option>
+                            <option value="2012_WS">2012 Wet Season</option>
+                            <option value="across_environments">Across Environments (Broad Average)</option>
+                        </optgroup>
                     </select>
                 </div>
 
@@ -3922,11 +3928,11 @@
                     <div class="sim-notice-banner">
                         <div class="sim-notice-badge">
                             <span class="sim-badge-dot"></span>
-                            SIMULATED DATA &bull; VIRTUAL BREEDING PROGRAM
+                            SIMULATED DATA &bull; VIRTUAL BREEDING PROGRAM (2026–2033 HORIZON)
                         </div>
                         <div class="sim-notice-text">
-                            <strong>Continuous Ingestion, Drift Monitoring &amp; Closed-Loop Retraining Simulation.</strong>
-                            Headline Rice Diversity Panel validation numbers (<em>r</em> = 0.8122, RMSE 768.76 kg/ha) remain fixed on real historical trials. The metrics, timeline chart, and audit ledger below demonstrate the autonomous operational loop under controlled covariate shifts, germplasm immigration, QTL concept drift, and field plot QC anomalies.
+                            <strong>Continuous Ingestion, Drift Monitoring &amp; Closed-Loop Retraining Simulation (2026_DS – 2033_WS).</strong>
+                            Headline Rice Diversity Panel validation numbers (<em>r</em> = 0.8122, RMSE 768.76 kg/ha) remain fixed on real historical benchmark trials (2009–2012). The metrics, timeline chart, and audit ledger below demonstrate the forward autonomous operational loop across 16 sequential seasons (Tick 0 = 2026 Dry Season through Tick 15 = 2033 Wet Season) under controlled covariate shifts, germplasm immigration, QTL concept drift, and field plot QC anomalies.
                         </div>
                     </div>
 
@@ -3935,7 +3941,7 @@
                         <div class="lifecycle-scenario-switcher" role="tablist" aria-label="Simulation scenario views">
                             <button class="lifecycle-tab-btn active" type="button" data-scenario="storyline_demo" onclick="window.switchLifecycleScenario('storyline_demo')">
                                 <span class="tab-indicator-dot"></span>
-                                Storyline Demo (16 Ticks)
+                                Storyline Demo (2026–2033)
                             </button>
                             <button class="lifecycle-tab-btn" type="button" data-scenario="stable_control" onclick="window.switchLifecycleScenario('stable_control')">
                                 <span class="tab-indicator-dot"></span>
@@ -3988,7 +3994,7 @@
                         <div class="chart-header-row">
                             <div class="chart-title-group">
                                 <div class="chart-main-title">Multi-Season Retraining Timeline &amp; Drift Dynamics (SIMULATED DATA)</div>
-                                <div class="chart-subtitle">Realized harvest yield RMSE over 16 virtual growing seasons with simulated climate, genotype, and concept drift events.</div>
+                                <div class="chart-subtitle">Realized harvest yield RMSE over 16 virtual growing seasons (2026_DS through 2033_WS) with simulated climate, genotype, and concept drift events.</div>
                             </div>
                             <div class="chart-legend-row">
                                 <span class="legend-item"><span class="dot-moss"></span> Adaptive Model (Closed-Loop Retraining)</span>
@@ -4016,7 +4022,7 @@
                             <table class="lifecycle-table" id="lifecycle-ledger-table">
                                 <thead>
                                     <tr>
-                                        <th>Tick</th>
+                                        <th>Virtual Season (Tick)</th>
                                         <th>Simulated Event</th>
                                         <th>Lines</th>
                                         <th>Covariate Drift</th>
@@ -10550,7 +10556,57 @@
                 const envId = envSelect ? envSelect.value : '2011_DS';
 
                 let data = null;
-                if (ENTERPRISE_DB[sampleId] && ENTERPRISE_DB[sampleId][envId]) {
+                let isSimulatedActive = false;
+                if (envId === '2026_DS' || envId === '2026_WS') {
+                    isSimulatedActive = true;
+                    const isDry = envId === '2026_DS';
+                    const targetSuffix = isDry ? '_DS' : '_WS';
+                    const sampleData = ENTERPRISE_DB[sampleId] || ENTERPRISE_DB['A1256'];
+                    
+                    const matchingEnvs = Object.keys(sampleData).filter(k => k.endsWith(targetSuffix) && !k.startsWith('2026'));
+                    if (matchingEnvs.length > 0) {
+                        const count = matchingEnvs.length;
+                        const avgPred = matchingEnvs.reduce((acc, k) => acc + sampleData[k].predicted_value, 0) / count;
+                        const avgEnvShift = matchingEnvs.reduce((acc, k) => acc + sampleData[k].environmental_shift, 0) / count;
+                        const baseObj = JSON.parse(JSON.stringify(sampleData[matchingEnvs[0]]));
+                        
+                        baseObj.predicted_value = Number(avgPred.toFixed(2));
+                        baseObj.environmental_shift = Number(avgEnvShift.toFixed(2));
+                        baseObj.ci_lower = Number((avgPred - 1.96 * baseObj.std_error).toFixed(2));
+                        baseObj.ci_upper = Number((avgPred + 1.96 * baseObj.std_error).toFixed(2));
+                        
+                        if (baseObj.markers) {
+                            baseObj.markers = baseObj.markers.map((m, idx) => {
+                                const avgShap = matchingEnvs.reduce((acc, k) => acc + sampleData[k].markers[idx].shap_value, 0) / count;
+                                return {
+                                    ...m,
+                                    shap_value: Number(avgShap.toFixed(2)),
+                                    is_positive: avgShap >= 0
+                                };
+                            });
+                        }
+
+                        baseObj.covariates = isDry ? {
+                            label: "2026 Dry Season (Active Forecast)",
+                            temp: "28.5°C",
+                            radiation: "22.5 MJ/m²",
+                            moisture: "44.5%",
+                            precip: "145 mm",
+                            soil_n: "103.5 kg/ha N",
+                            missing_hills: "0 / plot (nominal)"
+                        } : {
+                            label: "2026 Wet Season (Monsoon Forecast)",
+                            temp: "26.2°C",
+                            radiation: "16.8 MJ/m²",
+                            moisture: "78.2%",
+                            precip: "320 mm",
+                            soil_n: "115.0 kg/ha N",
+                            missing_hills: "0 / plot (nominal)"
+                        };
+                        baseObj.is_simulated = true;
+                        data = baseObj;
+                    }
+                } else if (ENTERPRISE_DB[sampleId] && ENTERPRISE_DB[sampleId][envId]) {
                     data = ENTERPRISE_DB[sampleId][envId];
                 } else if (ENTERPRISE_DB['A1256'] && ENTERPRISE_DB['A1256']['2011_DS']) {
                     data = ENTERPRISE_DB['A1256']['2011_DS'];
@@ -10567,7 +10623,13 @@
                 const nEl = document.getElementById('cov-n-val');
                 const hillsEl = document.getElementById('cov-hills-val');
 
-                if (envBadgeEl) envBadgeEl.textContent = envId;
+                if (envBadgeEl) {
+                    if (isSimulatedActive) {
+                        envBadgeEl.innerHTML = `${envId} <span style="font-size:10px; color:var(--accent-moss); font-weight:600; margin-left:4px;">(SIMULATED ACTIVE)</span>`;
+                    } else {
+                        envBadgeEl.textContent = envId;
+                    }
+                }
                 if (tempEl) tempEl.textContent = cov.temp;
                 if (radEl) radEl.textContent = cov.radiation;
                 if (moistEl) moistEl.textContent = cov.moisture;
@@ -11894,7 +11956,7 @@
         if (imgEl) imgEl.src = meta.image;
 
         const countEl = document.getElementById('ledger-row-count');
-        if (countEl) countEl.textContent = `${rows.length} Virtual Seasons Recorded`;
+        if (countEl) countEl.textContent = `${rows.length} Virtual Seasons (2026_DS – 2033_WS) Recorded`;
 
         const tbody = document.getElementById('lifecycle-ledger-tbody');
         if (!tbody) return;
@@ -11932,8 +11994,14 @@
 
             const champHtml = `<span style="font-family:var(--font-mono); font-weight:600; color:var(--accent-moss);">v${r.champion_version}</span>`;
 
+            const year = 2026 + Math.floor(r.tick / 2);
+            const seasonType = (r.tick % 2 === 0) ? 'DS' : 'WS';
+            const isCurrent = (r.tick === 0);
+            const currentBadge = isCurrent ? ' <span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 5px; margin-left:4px;">CURRENT</span>' : '';
+            const seasonDisplay = `<span style="font-family:var(--font-mono); font-weight:600; color:var(--ink-primary);">${year}_${seasonType}</span> <span style="font-size:11px; color:var(--ink-secondary);">(Tick ${r.tick})</span>${currentBadge}`;
+
             tr.innerHTML = `
-                <td style="font-family:var(--font-mono); font-weight:600; color:var(--ink-primary);">${r.tick}</td>
+                <td>${seasonDisplay}</td>
                 <td>${eventHtml}</td>
                 <td style="font-family:var(--font-mono); color:var(--ink-secondary);">${r.n_lines}</td>
                 <td style="font-family:var(--font-mono); color:${covColor};">${covScore}</td>
