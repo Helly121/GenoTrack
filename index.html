@@ -3340,50 +3340,152 @@
             transform: scale(0.97);
         }
 
-        .advance-sim-btn {
-            background: rgba(122, 155, 110, 0.16);
-            border: 1px solid var(--accent-moss);
+        /* ─── Continuous Operations Audit Ledger Header & Actions ─── */
+        .ledger-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .ledger-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ledger-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ledger-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink-primary);
+            font-family: var(--font-sans);
+            letter-spacing: -0.01em;
+            margin: 0;
+        }
+
+        .ledger-audit-badge {
+            font-size: 9px;
+            font-family: var(--font-mono);
+            font-weight: 600;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background: rgba(122, 155, 110, 0.12);
             color: var(--accent-moss);
-            padding: 6px 12px;
+            border: 1px solid rgba(122, 155, 110, 0.3);
+            letter-spacing: 0.04em;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .ledger-audit-badge .pulse-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent-moss);
+            box-shadow: 0 0 6px var(--accent-moss);
+            display: inline-block;
+        }
+
+        .ledger-tagline {
+            font-size: 12px;
+            color: var(--ink-secondary);
+            font-family: var(--font-sans);
+            line-height: 1.4;
+            margin: 0;
+        }
+
+        .ledger-actions-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ledger-count-tag {
+            background: #14181A;
+            border: 1px solid var(--line);
             border-radius: 4px;
+            padding: 7px 12px;
+            font-family: var(--font-mono);
             font-size: 11px;
+            color: var(--ink-secondary);
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .ledger-count-tag .count-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-moss);
+            display: inline-block;
+        }
+
+        .advance-sim-btn {
+            background: linear-gradient(135deg, rgba(122, 155, 110, 0.24) 0%, rgba(122, 155, 110, 0.12) 100%);
+            border: 1px solid var(--accent-moss);
+            color: #A8D19F;
+            padding: 7px 15px;
+            border-radius: 4px;
+            font-size: 11.5px;
             font-family: var(--font-sans);
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
             letter-spacing: 0.02em;
             line-height: 1.2;
             user-select: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            white-space: nowrap;
         }
 
         .advance-sim-btn svg {
-            stroke: var(--accent-moss);
+            fill: var(--accent-moss);
+            stroke: none;
             flex-shrink: 0;
-            transition: transform 0.2s ease, stroke 0.2s ease;
+            transition: transform 0.2s ease, fill 0.2s ease;
         }
 
         .advance-sim-btn:hover {
             background: var(--accent-moss);
             color: #14181A;
-            box-shadow: 0 0 12px rgba(122, 155, 110, 0.4);
+            border-color: var(--accent-moss);
+            box-shadow: 0 0 16px rgba(122, 155, 110, 0.45);
+            transform: translateY(-1px);
         }
 
         .advance-sim-btn:hover svg {
-            stroke: #14181A;
+            fill: #14181A;
             transform: scale(1.15);
         }
 
         .advance-sim-btn:active {
-            transform: scale(0.97);
+            transform: translateY(0) scale(0.98);
         }
 
         .advance-sim-btn:disabled {
             opacity: 0.6;
             cursor: wait;
             pointer-events: none;
+            transform: none;
         }
 
         @keyframes rowPulseGlow {
@@ -4085,18 +4187,24 @@
                     <!-- Full Operational Audit Ledger -->
                     <div class="lifecycle-ledger-container">
                         <div class="ledger-header-row">
-                            <div>
-                                <div class="ledger-title">Continuous Operations Audit Ledger</div>
-                                <div class="ledger-tagline">17-column immutable event &amp; drift tracking ledger with SHA-256 state hashing.</div>
+                            <div class="ledger-title-group">
+                                <div class="ledger-title-wrap">
+                                    <h3 class="ledger-title">Continuous Operations Audit Ledger</h3>
+                                    <span class="ledger-audit-badge"><span class="pulse-dot"></span> IMMUTABLE AUDIT STREAM</span>
+                                </div>
+                                <p class="ledger-tagline">17-column immutable event &amp; drift tracking ledger with SHA-256 state hashing and live closed-loop governance.</p>
                             </div>
-                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                            <div class="ledger-actions-toolbar">
                                 <button class="advance-sim-btn" id="btn-advance-sim" type="button" onclick="window.advanceSimulation(4)" title="Simulate 4 new virtual seasons with live model inference and drift monitoring">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                                        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
                                     </svg>
-                                    <span id="btn-advance-sim-text">⚡ Simulate Next 4 Seasons Live</span>
+                                    <span id="btn-advance-sim-text">Simulate Next 4 Seasons Live</span>
                                 </button>
-                                <div class="ledger-count-tag" id="ledger-row-count">16 Virtual Seasons Recorded</div>
+                                <div class="ledger-count-tag" id="ledger-row-count">
+                                    <span class="count-dot"></span>
+                                    <span>16 Virtual Seasons Recorded</span>
+                                </div>
                             </div>
                         </div>
                         <div class="ledger-table-wrap">
@@ -12589,7 +12697,12 @@
         renderLifecycleTimelineChart(rows);
 
         const countEl = document.getElementById('ledger-row-count');
-        if (countEl) countEl.textContent = `${rows.length} Virtual Seasons (2026_DS – 2033_WS) Recorded`;
+        if (countEl) {
+            const lastRow = rows.length > 0 ? rows[rows.length - 1] : null;
+            const lastYear = lastRow ? 2026 + Math.floor(lastRow.tick / 2) : 2033;
+            const lastSeason = lastRow ? ((lastRow.tick % 2 === 0) ? 'DS' : 'WS') : 'WS';
+            countEl.innerHTML = `<span class="count-dot"></span><span>${rows.length} Virtual Seasons (2026_DS – ${lastYear}_${lastSeason}) Recorded</span>`;
+        }
 
         const tbody = document.getElementById('lifecycle-ledger-tbody');
         if (!tbody) return;
@@ -12691,7 +12804,7 @@
         const btns = document.querySelectorAll('.advance-sim-btn');
         btns.forEach(b => {
             b.disabled = true;
-            b.innerHTML = `<span class="data-mono" style="font-size:10px;">⚡ Simulating ${numTicks} Seasons with Model Inference...</span>`;
+            b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="animation:pulse 1s infinite;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> <span class="data-mono" style="font-size:11px;">Simulating ${numTicks} Seasons with Model Inference...</span>`;
         });
 
         let newRows = [];
@@ -12888,7 +13001,7 @@
         const lastSeason = (lastRow.tick % 2 === 0) ? 'DS' : 'WS';
 
         const countEl = document.getElementById('ledger-row-count');
-        if (countEl) countEl.textContent = `${totalRows} Virtual Seasons (2026_DS – ${lastYear}_${lastSeason}) Recorded`;
+        if (countEl) countEl.innerHTML = `<span class="count-dot"></span><span>${totalRows} Virtual Seasons (2026_DS – ${lastYear}_${lastSeason}) Recorded</span>`;
 
         const kpiAdaptive = document.getElementById('kpi-adaptive-rmse');
         if (kpiAdaptive && lastRow.realized_rmse) kpiAdaptive.innerHTML = `${lastRow.realized_rmse.toFixed(2)} <span class="unit">kg/ha</span>`;
@@ -12922,12 +13035,12 @@
 
         btns.forEach(b => {
             b.disabled = false;
-            b.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> <span>✔ ${totalRows} Seasons Active (+${numTicks} Added)</span>`;
+            b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg> <span>${totalRows} Seasons Active (+${numTicks} Added)</span>`;
         });
 
         setTimeout(() => {
             btns.forEach(b => {
-                b.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> <span>⚡ Simulate Next 4 Seasons Live</span>`;
+                b.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg> <span>Simulate Next 4 Seasons Live</span>`;
             });
         }, 3500);
     }
