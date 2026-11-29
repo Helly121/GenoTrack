@@ -24,13 +24,15 @@ def encode_dosage_vectorized(
     """
     # Align markers
     common_markers = call_matrix.index.intersection(marker_meta.index)
-    calls = call_matrix.loc[common_markers].values  # shape: (M, N)
-    refs = marker_meta.loc[common_markers, "ref_allele"].astype(str).values[:, None]  # shape: (M, 1)
-    alts = marker_meta.loc[common_markers, "alt_allele"].astype(str).values[:, None]  # shape: (M, 1)
+    calls_raw = np.asarray(call_matrix.loc[common_markers], dtype=object)  # shape: (M, N)
+    refs = np.asarray(marker_meta.loc[common_markers, "ref_allele"].astype(str))[:, None]  # shape: (M, 1)
+    alts = np.asarray(marker_meta.loc[common_markers, "alt_allele"].astype(str))[:, None]  # shape: (M, 1)
 
-    # Identify missing calls
+    # Identify missing calls safely avoiding pd.NA boolean ambiguity
     missing_codes = ["N", "NA", "-", "0", "X", "", "None", "nan"]
-    is_missing = np.isin(calls, missing_codes) | pd.isna(calls)
+    is_na = pd.isna(calls_raw)
+    calls = np.where(is_na, "NA", calls_raw).astype(str)
+    is_missing = is_na | np.isin(calls, missing_codes)
 
     dosage = np.full(calls.shape, np.nan, dtype=np.float32)
 

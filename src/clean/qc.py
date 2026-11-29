@@ -117,7 +117,7 @@ def run_qc(crop_name: str = "rice", project_root: Path | None = None) -> dict:
     # 2. Vectorized MAF calculation on retained markers
     print(f"[{crop_name}] Computing vectorized Minor Allele Frequency (MAF)...")
     alleles_split = df_filtered_markers["alleles"].astype(str).str.split("/", n=1, expand=True)
-    alt_alleles = (alleles_split[1] if alleles_split.shape[1] > 1 else alleles_split[0]).values[:, None]
+    alt_alleles = np.asarray(alleles_split[1] if alleles_split.shape[1] > 1 else alleles_split[0])[:, None]
 
     alt_matches = (call_matrix == alt_alleles).astype(int) * 2
     het_mask = np.isin(call_matrix, ["R", "Y", "S", "W", "K", "M"])
