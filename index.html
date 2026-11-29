@@ -4062,11 +4062,23 @@
                             </div>
                         </div>
 
+                        <!-- Dedicated Live Telemetry Inspector Bar (Zero Graph Occlusion) -->
+                        <div class="timeline-telemetry-hud" id="timeline-telemetry-hud" style="background:#181D20; border:1px solid var(--line); border-radius:4px; padding:8px 14px; margin-bottom:12px; min-height:36px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:11px; font-family:var(--font-sans);">
+                            <div id="telemetry-hud-idle" style="display:flex; align-items:center; gap:8px; color:var(--ink-secondary);">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-moss); flex-shrink:0;">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 14 14"></polyline>
+                                </svg>
+                                <span>Hover across any virtual season tick on the timeline below to inspect realized yield, drift dynamics, and retraining governance without covering the graph.</span>
+                            </div>
+                            <div id="telemetry-hud-active" style="display:none; width:100%; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;"></div>
+                        </div>
+
                         <!-- Timeline Visual Wrap -->
                         <div class="timeline-visual-wrap" id="lifecycle-timeline-wrap" style="position:relative;">
                             <canvas id="lifecycle-timeline-canvas" class="lifecycle-timeline-canvas" style="width:100%; height:auto; display:block; border-radius:4px; cursor:crosshair;"></canvas>
                             <img id="lifecycle-timeline-img" src="docs/lifecycle/lifecycle_timeline_storyline_demo.png" alt="Lifecycle Timeline Chart" class="lifecycle-timeline-image" style="display:none;" />
-                            <div id="lifecycle-canvas-tooltip" style="position:absolute; display:none; pointer-events:none; z-index:100; background:rgba(20,24,26,0.96); border:1px solid var(--accent-moss); border-radius:6px; padding:10px 14px; font-size:11px; font-family:var(--font-sans); color:var(--ink-primary); box-shadow:0 8px 24px rgba(0,0,0,0.7); backdrop-filter:blur(6px); max-width:320px; line-height:1.4;"></div>
+                            <div id="lifecycle-canvas-tooltip" style="position:absolute; display:none; pointer-events:none; z-index:100; background:rgba(18,22,24,0.92); border:1px solid var(--accent-moss); border-radius:5px; padding:8px 12px; font-size:10px; font-family:var(--font-sans); color:var(--ink-primary); box-shadow:0 6px 20px rgba(0,0,0,0.6); backdrop-filter:blur(8px); width:230px; line-height:1.35;"></div>
                         </div>
                     </div>
 
@@ -12245,6 +12257,7 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
+        // Draw square points for frozen baseline
         rows.forEach((r, i) => {
             if (r.frozen_baseline_rmse != null) {
                 const x = xAt(i);
@@ -12254,6 +12267,7 @@
             }
         });
 
+        // Adaptive Model (solid moss line, circles)
         ctx.strokeStyle = '#7A9B6E';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -12446,26 +12460,66 @@
                         evColor = '#ef4444';
                     }
 
+                    // 1. Update Dedicated Fixed Telemetry HUD Strip (Zero Graph Occlusion)
+                    const hudIdle = document.getElementById('telemetry-hud-idle');
+                    const hudActive = document.getElementById('telemetry-hud-active');
+                    if (hudIdle && hudActive) {
+                        hudIdle.style.display = 'none';
+                        hudActive.style.display = 'flex';
+                        hudActive.innerHTML = `
+                            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <span style="font-family:var(--font-mono); font-weight:700; color:var(--accent-moss); font-size:12px;">${year}_${seasonType} <span style="color:var(--ink-secondary); font-size:10px;">(Tick ${r.tick})</span></span>
+                                ${r.tick >= 16 ? '<span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 5px;">LIVE GENERATED</span>' : ''}
+                                <span style="color:${evColor}; font-weight:600; font-size:11px;">${evBadge}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:12px; font-family:var(--font-mono); font-size:11px; color:var(--ink-secondary); flex-wrap:wrap;">
+                                <span>Adaptive: <strong style="color:var(--accent-moss);">${r.realized_rmse != null ? r.realized_rmse.toFixed(1) : '—'} kg/ha</strong></span>
+                                <span>Frozen: <strong style="color:var(--accent-clay);">${r.frozen_baseline_rmse != null ? r.frozen_baseline_rmse.toFixed(1) : '—'} kg/ha</strong></span>
+                                <span>Accuracy: <strong style="color:#EDEFEE;">r = ${r.realized_r != null ? r.realized_r.toFixed(3) : '—'}</strong></span>
+                                <span>Cov Drift: <strong style="color:${r.covariate_drift_score >= 0.15 ? 'var(--accent-amber)' : 'var(--ink-primary)'};">${r.covariate_drift_score != null ? r.covariate_drift_score.toFixed(3) : '—'}</strong></span>
+                                <span>${r.trigger_fired ? '<span class="status-pill status-pill-triggered" style="font-size:9px;">⚡ RETRAIN TRIGGERED (Champion v' + r.champion_version + ')</span>' : (r.gate_result === 'quarantined' ? '<span class="status-pill" style="font-size:9px; border:1px solid #ef4444; color:#ef4444; font-weight:600;">🛡️ QC QUARANTINED</span>' : '<span style="color:var(--ink-secondary); font-size:10px;">Champion v' + r.champion_version + '</span>')}</span>
+                            </div>
+                        `;
+                    }
+
+                    // 2. Update Smart Floating Tooltip (Flips horizontally & vertically away from cursor so it NEVER covers graph!)
                     if (tooltip) {
                         tooltip.style.display = 'block';
-                        const tipX = Math.min(e.clientX - rect.left + 15, rect.width - 290);
-                        const tipY = Math.max(10, e.clientY - rect.top - 80);
+                        const mouseX = e.clientX - rect.left;
+                        const mouseY = e.clientY - rect.top;
+                        const tipWidth = 230;
+                        const tipHeight = 96;
+
+                        // Smart flip horizontally: if in right half, place to the LEFT
+                        let tipX = (mouseX > rect.width * 0.5)
+                            ? (mouseX - tipWidth - 18)
+                            : (mouseX + 18);
+
+                        // Smart flip vertically: if in bottom half, place ABOVE
+                        let tipY = (mouseY > rect.height * 0.5)
+                            ? (mouseY - tipHeight - 14)
+                            : (mouseY + 14);
+
+                        // Clamp strictly inside canvas bounds
+                        tipX = Math.max(10, Math.min(rect.width - tipWidth - 10, tipX));
+                        tipY = Math.max(10, Math.min(rect.height - tipHeight - 10, tipY));
+
                         tooltip.style.left = `${tipX}px`;
                         tooltip.style.top = `${tipY}px`;
                         tooltip.innerHTML = `
-                            <div style="font-weight:700; color:var(--accent-moss); font-family:var(--font-mono); font-size:12px; margin-bottom:4px;">
-                                ${year}_${seasonType} <span style="color:var(--ink-secondary); font-size:10px;">(Tick ${r.tick})</span>
-                                ${r.tick >= 16 ? '<span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 4px; margin-left:4px;">LIVE GENERATED</span>' : ''}
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:3px;">
+                                <span style="font-weight:700; color:var(--accent-moss); font-family:var(--font-mono); font-size:11px;">${year}_${seasonType} (Tick ${r.tick})</span>
+                                ${r.tick >= 16 ? '<span class="status-pill status-pill-passed" style="font-size:8px; padding:0 3px;">LIVE</span>' : ''}
                             </div>
-                            <div style="color:${evColor}; font-weight:600; font-size:10px; margin-bottom:6px;">${evBadge}</div>
-                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-family:var(--font-mono); font-size:10px; margin-bottom:6px;">
-                                <div>Adaptive: <strong style="color:var(--accent-moss);">${r.realized_rmse != null ? r.realized_rmse.toFixed(1) : '—'} kg/ha</strong></div>
-                                <div>Frozen: <strong style="color:var(--accent-clay);">${r.frozen_baseline_rmse != null ? r.frozen_baseline_rmse.toFixed(1) : '—'} kg/ha</strong></div>
-                                <div>Accuracy r: <strong style="color:#EDEFEE;">${r.realized_r != null ? r.realized_r.toFixed(3) : '—'}</strong></div>
+                            <div style="color:${evColor}; font-weight:600; font-size:10px; margin-bottom:5px;">${evBadge}</div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; font-family:var(--font-mono); font-size:9.5px; margin-bottom:5px;">
+                                <div>Adaptive: <strong style="color:var(--accent-moss);">${r.realized_rmse != null ? r.realized_rmse.toFixed(1) : '—'}</strong></div>
+                                <div>Frozen: <strong style="color:var(--accent-clay);">${r.frozen_baseline_rmse != null ? r.frozen_baseline_rmse.toFixed(1) : '—'}</strong></div>
+                                <div>Accuracy: <strong style="color:#EDEFEE;">r=${r.realized_r != null ? r.realized_r.toFixed(2) : '—'}</strong></div>
                                 <div>Cov Drift: <strong style="color:var(--accent-amber);">${r.covariate_drift_score != null ? r.covariate_drift_score.toFixed(3) : '—'}</strong></div>
                             </div>
-                            <div style="font-size:10px; color:${r.trigger_fired ? 'var(--accent-amber)' : 'var(--ink-secondary)'}; border-top:1px solid rgba(255,255,255,0.08); padding-top:4px;">
-                                ${r.trigger_fired ? '⚡ Retrain Triggered &rarr; Promoted Champion v' + r.champion_version : (r.gate_result === 'quarantined' ? '🛡️ QC Quarantined (Retrain Blocked)' : 'Nominal Operation (Champion v' + r.champion_version + ')')}
+                            <div style="font-size:9.5px; color:${r.trigger_fired ? 'var(--accent-amber)' : 'var(--ink-secondary)'}; border-top:1px solid rgba(255,255,255,0.08); padding-top:3px;">
+                                ${r.trigger_fired ? '⚡ Retrain &rarr; Champion v' + r.champion_version : (r.gate_result === 'quarantined' ? '🛡️ QC Quarantined' : 'Champion v' + r.champion_version)}
                             </div>
                         `;
                     }
@@ -12474,6 +12528,12 @@
 
             canvas.addEventListener('mouseleave', () => {
                 if (tooltip) tooltip.style.display = 'none';
+                const hudIdle = document.getElementById('telemetry-hud-idle');
+                const hudActive = document.getElementById('telemetry-hud-active');
+                if (hudIdle && hudActive) {
+                    hudIdle.style.display = 'flex';
+                    hudActive.style.display = 'none';
+                }
                 const currentRows = (SCENARIOS[currentScenario] && SCENARIOS[currentScenario].rows) ? SCENARIOS[currentScenario].rows : [];
                 renderLifecycleTimelineChart(currentRows, -1);
             });
