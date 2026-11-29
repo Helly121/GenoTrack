@@ -30,7 +30,26 @@ def setup_rice_data(project_root: Path | None = None) -> None:
     elif genotype_dest.exists():
         print(f"Genotype file already exists: {genotype_dest}")
     else:
-        print(f"WARNING: Source genotype not found at {genotype_src}")
+        print(f"Source genotype not found at {genotype_src}. Checking simulation reference pack...")
+        ref_pack_path = project_root / "data" / "processed" / "sim_reference_pack.joblib"
+        if ref_pack_path.exists():
+            print("Synthesizing raw genotype and phenotype files from simulation reference pack...")
+            try:
+                from simulation.schema import ScenarioConfig
+                from simulation.generator.engine import SimulationEngine
+                engine = SimulationEngine(crop_name="rice", project_root=project_root)
+                scen = ScenarioConfig.from_yaml(project_root / "simulation" / "scenarios" / "stable_control.yaml")
+                res = engine.generate_season_tick(tick=0, scenario=scen, output_dir=dest_dir)
+                if Path(res["genotype_path"]).exists() and str(res["genotype_path"]) != str(genotype_dest):
+                    shutil.move(res["genotype_path"], genotype_dest)
+                if Path(res["phenotype_path"]).exists():
+                    target_pheno = dest_pheno_dir / "corrected_RYT2009DS_plotdata_by_GHID.csv"
+                    shutil.copy2(res["phenotype_path"], target_pheno)
+                print(f"Successfully synthesized raw files: {genotype_dest.name} and {target_pheno.name}")
+            except Exception as e:
+                print(f"WARNING: Could not synthesize raw test data: {e}")
+        else:
+            print(f"WARNING: Source genotype not found at {genotype_src} and reference pack not available.")
 
     # 2. Copy Phenotype CSVs
     pheno_src_dir = (

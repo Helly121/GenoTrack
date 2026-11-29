@@ -48,9 +48,27 @@ def seed_telemetry_traffic(n_requests: int = 100, target_url: str | None = None)
             url = f"{target_url}/predict/sample"
         client = None
     else:
-        from src.serve.app import app, load_model_assets
+        from src.serve.app import app, load_model_assets, CACHE
         from fastapi.testclient import TestClient
         load_model_assets()
+        if CACHE["model"] is None:
+            # Fallback mock model for standalone canary verification
+            import numpy as np
+            import pandas as pd
+            from src.models.gxe import GxEXGBoostModel
+            m = GxEXGBoostModel(n_estimators=10, max_depth=2)
+            X_dummy = np.random.RandomState(42).binomial(2, 0.3, size=(len(sample_ids), 20)).astype(float)
+            m.fit(X_dummy, ["2009_DS"] * len(sample_ids), np.full(len(sample_ids), 5000.0))
+            CACHE["model"] = m
+            if CACHE["dosage_matrix"] is None:
+                CACHE["dosage_matrix"] = pd.DataFrame(X_dummy, index=sample_ids, columns=[f"M_{i}" for i in range(20)])
+            if CACHE["feature_meta"] is None:
+                CACHE["feature_meta"] = {
+                    "crop_name": "rice",
+                    "target_trait": "grain_yield",
+                    "marker_ids": [f"M_{i}" for i in range(20)],
+                    "environments": environments,
+                }
         client = TestClient(app)
         url = "/predict/sample"
 

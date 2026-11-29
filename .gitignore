@@ -81,6 +81,9 @@ data/interim/*.parquet
 data/interim/*.csv
 data/processed/*.parquet
 data/models/*.joblib
+!data/models/production_rice_grain_yield.joblib
+!data/models/baseline_rice_grain_yield.joblib
+!data/models/challenger_rice_grain_yield.joblib
 *.hmp.txt
 *.vcf
 *.vcf.gz
