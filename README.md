@@ -412,8 +412,6 @@ Windows users can execute [`demo_commands.bat`](demo_commands.bat) for a single-
 
 ## 11. Key Technical Documentation
 
-For in-depth mathematical derivations, engineering justifications, and committee briefs:
-* **[TerraBreed Jury & Faculty Defense Brief](docs/TerraBreed_Jury_Brief.md):** 10-section exhaustive report covering ploidy dosage algebra, VanRaden kinship mathematics, Patterson standardization proofs, validation gate contracts, and production deployment checklists.
 * **[Closed-Loop Retraining & Simulation Architecture](docs/retraining_pipeline.md):** Technical specification of the 16-season virtual breeding simulator, delayed label lag buffer ($L=1$), drift detection thresholds, and automated retraining policy.
 
 ---
