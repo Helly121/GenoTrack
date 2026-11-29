@@ -4,14 +4,14 @@ tick,scenario_event,n_lines,covariate_drift_score,genotype_drift_score,predictio
 2,,300,0.037,0.2425,0.7488,1.0,1054.42,0.0509,False,,,1,,,False,1054.42
 3,,300,0.037,0.3168,0.7694,2.0,1485.99,0.0661,False,,,1,,,False,1485.99
 4,,300,0.037,0.3982,0.6948,3.0,1030.9,0.088,False,,,1,,,False,1030.9
-5,,300,0.037,0.416,0.7943,4.0,1425.01,0.0776,False,,,1,,,False,1425.01
-6,,300,0.037,0.5856,0.6266,5.0,988.63,-0.0442,False,,,1,,,False,988.63
+5,covariate_shift,300,0.037,0.416,0.7943,4.0,1425.01,0.0776,False,,,1,,,False,1425.01
+6,,300,0.037,0.5856,0.6266,5.0,1076.85,-0.0251,False,,,1,,,False,1076.85
 7,,300,0.1111,0.6641,0.8171,6.0,1485.93,0.1203,False,,,1,,,False,1485.93
-8,,300,0.1111,0.7171,0.5848,7.0,990.5,0.0256,True,Persistent genotype subpopulation drift for K=2 consecutive seasons,run_8_stable_control,2,2,PASSED,True,990.5
-9,,300,0.037,0.378,0.1267,8.0,1870.98,0.1039,False,"Performance decay (38.6%), but cooldown active (1/2 ticks)",,2,,,False,1870.98
-10,,300,0.0741,0.4235,0.8067,9.0,988.4,0.4527,False,,,2,,,False,1201.01
-11,,300,0.037,0.6378,0.2967,10.0,951.7,0.5545,False,,,2,,,False,1316.17
-12,,300,0.0741,0.6692,0.82,11.0,989.2,0.307,False,,,2,,,False,1349.48
-13,,300,0.037,0.8014,0.3467,12.0,1234.52,0.3095,False,,,2,,,False,2197.13
-14,,300,0.037,0.8392,0.87,13.0,1109.88,0.2608,False,,,2,,,False,1486.53
-15,,300,0.037,0.9049,0.3733,14.0,1057.1,0.3334,False,,,2,,,False,2108.52
+8,genotype_shift,300,0.2963,0.7224,0.3909,7.0,990.5,0.0256,True,Persistent genotype subpopulation drift for K=2 consecutive seasons,run_8_storyline_demo,2,2,PASSED,True,990.5
+9,,300,0.037,0.4441,0.12,8.0,3141.23,-0.7257,False,"Performance decay (132.7%), but cooldown active (1/2 ticks)",,2,,,False,3141.23
+10,,300,0.0741,0.5833,0.7667,9.0,1317.62,0.245,False,,,2,,,False,1496.41
+11,concept_drift,300,0.037,0.7683,0.2433,10.0,1256.6,0.2406,False,,,2,,,False,1965.72
+12,,300,0.0741,0.7892,0.8167,11.0,1357.3,0.2067,True,Persistent genotype subpopulation drift for K=2 consecutive seasons,run_12_storyline_demo,3,3,PASSED,True,1828.98
+13,data_quality,300,0.0,0.2264,0.1867,12.0,1455.93,0.2604,False,Data quality incident isolated to quarantine — retrain blocked,,3,,,False,2512.79
+14,,300,0.037,0.1908,0.6,13.0,1069.1,0.4869,False,,,3,,,False,1735.69
+15,,300,0.037,0.2824,0.2,14.0,1008.43,0.5803,False,,,3,,,False,2517.83
