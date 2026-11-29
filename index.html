@@ -4063,8 +4063,10 @@
                         </div>
 
                         <!-- Timeline Visual Wrap -->
-                        <div class="timeline-visual-wrap" id="lifecycle-timeline-wrap">
-                            <img id="lifecycle-timeline-img" src="docs/lifecycle/lifecycle_timeline_storyline_demo.png" alt="Lifecycle Timeline Chart" class="lifecycle-timeline-image" />
+                        <div class="timeline-visual-wrap" id="lifecycle-timeline-wrap" style="position:relative;">
+                            <canvas id="lifecycle-timeline-canvas" class="lifecycle-timeline-canvas" style="width:100%; height:auto; display:block; border-radius:4px; cursor:crosshair;"></canvas>
+                            <img id="lifecycle-timeline-img" src="docs/lifecycle/lifecycle_timeline_storyline_demo.png" alt="Lifecycle Timeline Chart" class="lifecycle-timeline-image" style="display:none;" />
+                            <div id="lifecycle-canvas-tooltip" style="position:absolute; display:none; pointer-events:none; z-index:100; background:rgba(20,24,26,0.96); border:1px solid var(--accent-moss); border-radius:6px; padding:10px 14px; font-size:11px; font-family:var(--font-sans); color:var(--ink-primary); box-shadow:0 8px 24px rgba(0,0,0,0.7); backdrop-filter:blur(6px); max-width:320px; line-height:1.4;"></div>
                         </div>
                     </div>
 
@@ -10736,6 +10738,32 @@
                                 missing_hills: "4 / 10 hills (40% QC SPIKE - QUARANTINED)"
                             };
                             simulatedBadgeHtml = `2032_WS <span class="status-pill" style="font-size:10px; border:1px solid #ef4444; color:#ef4444; font-weight:600; margin-left:4px;">QC ANOMALY &bull; PANDERA QUARANTINE (RETRAINING BLOCKED)</span>`;
+                        } else if (envId === '2034_WS') {
+                            baseObj.covariates = {
+                                label: "2034 Wet Season (Simulated Late Heat Shock +2.3°C)",
+                                temp: "30.8°C (+2.3°C Heat Spike)",
+                                radiation: "24.8 MJ/m² (+22% Solar)",
+                                moisture: "46.5% (Severe Drought)",
+                                precip: "175 mm (-35% Deficit)",
+                                soil_n: "92.0 kg/ha N",
+                                missing_hills: "0 / plot (nominal)"
+                            };
+                            baseObj.predicted_value = Number((baseObj.predicted_value - 410.0).toFixed(2));
+                            baseObj.environmental_shift = Number((baseObj.environmental_shift - 410.0).toFixed(2));
+                            baseObj.ci_lower = Number((baseObj.ci_lower - 410.0).toFixed(2));
+                            baseObj.ci_upper = Number((baseObj.ci_upper - 410.0).toFixed(2));
+                            simulatedBadgeHtml = `2034_WS <span class="status-pill status-pill-triggered" style="font-size:10px; margin-left:4px;">COVARIATE SHIFT (+2.3°C HEAT) &bull; PROMOTES CHAMPION V4</span>`;
+                        } else if (envId === '2035_DS') {
+                            baseObj.covariates = {
+                                label: "2035 Dry Season (Sensor Glitch QC Anomaly)",
+                                temp: "28.5°C",
+                                radiation: "22.5 MJ/m²",
+                                moisture: "44.5%",
+                                precip: "145 mm",
+                                soil_n: "103.5 kg/ha N",
+                                missing_hills: "4 / 10 hills (40% QC SPIKE - 4 QUARANTINED)"
+                            };
+                            simulatedBadgeHtml = `2035_DS <span class="status-pill" style="font-size:10px; border:1px solid #ef4444; color:#ef4444; font-weight:600; margin-left:4px;">QC ANOMALY &bull; 4 PLOTS QUARANTINED (RETRAINING BLOCKED)</span>`;
                         } else {
                             baseObj.covariates = {
                                 label: `${envId.replace('_', ' ')} (Live Simulated Horizon)`,
@@ -10746,7 +10774,7 @@
                                 soil_n: "108.0 kg/ha N",
                                 missing_hills: "0 / plot (nominal)"
                             };
-                            simulatedBadgeHtml = `${envId} <span class="status-pill status-pill-passed" style="font-size:10px; margin-left:4px;">LIVE SIMULATED &bull; CHAMPION v3</span>`;
+                            simulatedBadgeHtml = `${envId} <span class="status-pill status-pill-passed" style="font-size:10px; margin-left:4px;">LIVE SIMULATED &bull; CHAMPION v4</span>`;
                         }
                         baseObj.is_simulated = true;
                         data = baseObj;
@@ -12061,6 +12089,402 @@
     ]
   }
 };
+
+    let timelineCanvasInitialized = false;
+
+    function renderLifecycleTimelineChart(rows, activeHoverIdx = -1) {
+        const canvas = document.getElementById('lifecycle-timeline-canvas');
+        if (!canvas || !rows || !rows.length) return;
+
+        const dpr = window.devicePixelRatio || 1;
+        const displayW = canvas.clientWidth || 1000;
+        const displayH = Math.round(displayW * 0.62);
+
+        if (canvas.width !== Math.round(displayW * dpr) || canvas.height !== Math.round(displayH * dpr)) {
+            canvas.width = Math.round(displayW * dpr);
+            canvas.height = Math.round(displayH * dpr);
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr * (displayW / 1200), dpr * (displayH / 740));
+
+        const W = 1200;
+        const H = 740;
+        const pLeft = 70;
+        const pRight = 40;
+        const plotW = W - pLeft - pRight;
+        const N = rows.length;
+
+        // Clear & Background
+        ctx.fillStyle = '#14181A';
+        ctx.fillRect(0, 0, W, H);
+
+        // Panel Bounds
+        const yTop1 = 30;
+        const h1 = 280;
+        const yBot1 = yTop1 + h1;
+        const minY1 = 600;
+        const maxY1 = 3400;
+
+        const yTop2 = 345;
+        const h2 = 125;
+        const yBot2 = yTop2 + h2;
+        const minY2 = -0.2;
+        const maxY2 = 0.85;
+
+        const yTop3 = 505;
+        const h3 = 165;
+        const yBot3 = yTop3 + h3;
+        const minY3 = 0.0;
+        const maxY3 = 1.0;
+
+        const xAt = (i) => pLeft + (i / Math.max(1, N - 1)) * plotW;
+        const y1At = (v) => yBot1 - ((v - minY1) / (maxY1 - minY1)) * h1;
+        const y2At = (v) => yBot2 - ((v - minY2) / (maxY2 - minY2)) * h2;
+        const y3At = (v) => yBot3 - ((v - minY3) / (maxY3 - minY3)) * h3;
+
+        const panels = [
+            { top: yTop1, height: h1, label: 'Realized RMSE (kg/ha)', ticks: [1000, 1500, 2000, 2500, 3000], fmt: v => v.toLocaleString() },
+            { top: yTop2, height: h2, label: 'Accuracy (r)', ticks: [0.0, 0.4, 0.8], fmt: v => v.toFixed(1) },
+            { top: yTop3, height: h3, label: 'Drift Score', ticks: [0.2, 0.4, 0.6, 0.8, 1.0], fmt: v => v.toFixed(1) }
+        ];
+
+        // Draw Panel Backgrounds & Grid
+        panels.forEach(p => {
+            ctx.fillStyle = '#1C2124';
+            ctx.fillRect(pLeft, p.top, plotW, p.height);
+            ctx.strokeStyle = '#2A3033';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pLeft, p.top, plotW, p.height);
+
+            p.ticks.forEach(tVal => {
+                let yVal;
+                if (p === panels[0]) yVal = y1At(tVal);
+                else if (p === panels[1]) yVal = y2At(tVal);
+                else yVal = y3At(tVal);
+
+                ctx.strokeStyle = (p === panels[1] && tVal === 0.0) ? '#8E9795' : '#2A3033';
+                ctx.setLineDash((p === panels[1] && tVal === 0.0) ? [3, 3] : [4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(pLeft, yVal);
+                ctx.lineTo(pLeft + plotW, yVal);
+                ctx.stroke();
+
+                ctx.fillStyle = '#8E9795';
+                ctx.font = '9px monospace';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(p.fmt(tVal), pLeft - 8, yVal);
+            });
+
+            ctx.fillStyle = '#EDEFEE';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(p.label, pLeft + 8, p.top + 6);
+        });
+        ctx.setLineDash([]);
+
+        // Policy Threshold Line on Panel 3
+        const threshY = y3At(0.15);
+        ctx.strokeStyle = 'rgba(224, 93, 58, 0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pLeft, threshY);
+        ctx.lineTo(pLeft + plotW, threshY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#B5693F';
+        ctx.font = '9px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText('Policy Threshold (τ = 0.15)', pLeft + plotW - 8, threshY - 4);
+
+        // Vertical Simulated Event Lines across all panels
+        rows.forEach((r, i) => {
+            if (r.scenario_event && String(r.scenario_event).toLowerCase() !== 'null') {
+                const evX = xAt(i);
+                ctx.strokeStyle = '#C9A24B';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(evX, yTop1);
+                ctx.lineTo(evX, yBot3);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.save();
+                ctx.translate(evX + 3, yTop1 + 14);
+                ctx.fillStyle = '#C9A24B';
+                ctx.font = 'bold 9px sans-serif';
+                let evName = r.scenario_event;
+                if (evName === 'covariate_shift') evName = 'Heat Shock Event';
+                else if (evName === 'genotype_shift') evName = 'Immigrant Shift';
+                else if (evName === 'concept_drift') evName = 'Hd1 Breakdown';
+                else if (evName === 'data_quality') evName = 'QC Anomaly';
+                ctx.fillText('⚡ ' + evName, 0, 0);
+                ctx.restore();
+            }
+        });
+
+        // ─── PANEL 1: Curves (Frozen vs Adaptive) ───
+        ctx.strokeStyle = '#B5693F';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        let started = false;
+        rows.forEach((r, i) => {
+            if (r.frozen_baseline_rmse != null) {
+                const x = xAt(i);
+                const y = y1At(r.frozen_baseline_rmse);
+                if (!started) { ctx.moveTo(x, y); started = true; }
+                else { ctx.lineTo(x, y); }
+            }
+        });
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        rows.forEach((r, i) => {
+            if (r.frozen_baseline_rmse != null) {
+                const x = xAt(i);
+                const y = y1At(r.frozen_baseline_rmse);
+                ctx.fillStyle = '#B5693F';
+                ctx.fillRect(x - 3, y - 3, 6, 6);
+            }
+        });
+
+        ctx.strokeStyle = '#7A9B6E';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        started = false;
+        rows.forEach((r, i) => {
+            if (r.realized_rmse != null) {
+                const x = xAt(i);
+                const y = y1At(r.realized_rmse);
+                if (!started) { ctx.moveTo(x, y); started = true; }
+                else { ctx.lineTo(x, y); }
+            }
+        });
+        ctx.stroke();
+
+        rows.forEach((r, i) => {
+            if (r.realized_rmse != null) {
+                const x = xAt(i);
+                const y = y1At(r.realized_rmse);
+                ctx.fillStyle = '#7A9B6E';
+                ctx.beginPath();
+                ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        });
+
+        // Retrain Trigger Diamonds on Panel 1
+        rows.forEach((r, i) => {
+            if (r.trigger_fired) {
+                const x = xAt(i);
+                const y = y1At(r.realized_rmse || 1000);
+                ctx.fillStyle = '#C9A24B';
+                ctx.strokeStyle = '#EDEFEE';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(x, y - 6);
+                ctx.lineTo(x + 6, y);
+                ctx.lineTo(x, y + 6);
+                ctx.lineTo(x - 6, y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#EDEFEE';
+                ctx.font = 'bold 9px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Retrain → v${r.champion_version}`, x, y - 11);
+            }
+        });
+
+        // ─── PANEL 2: Accuracy (r) Curve ───
+        ctx.strokeStyle = '#7A9B6E';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        started = false;
+        rows.forEach((r, i) => {
+            if (r.realized_r != null) {
+                const x = xAt(i);
+                const y = y2At(r.realized_r);
+                if (!started) { ctx.moveTo(x, y); started = true; }
+                else { ctx.lineTo(x, y); }
+            }
+        });
+        ctx.stroke();
+
+        rows.forEach((r, i) => {
+            if (r.realized_r != null) {
+                const x = xAt(i);
+                const y = y2At(r.realized_r);
+                ctx.fillStyle = '#7A9B6E';
+                ctx.beginPath();
+                ctx.moveTo(x, y - 4);
+                ctx.lineTo(x + 4, y + 3);
+                ctx.lineTo(x - 4, y + 3);
+                ctx.closePath();
+                ctx.fill();
+            }
+        });
+
+        // ─── PANEL 3: Drift Dynamics Strip ───
+        // Prediction Drift (dotted clay)
+        ctx.strokeStyle = '#B5693F';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([2, 3]);
+        ctx.beginPath();
+        started = false;
+        rows.forEach((r, i) => {
+            const x = xAt(i);
+            const y = y3At(r.prediction_drift_score || 0);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else { ctx.lineTo(x, y); }
+        });
+        ctx.stroke();
+
+        // Genotype Drift (dashed slate)
+        ctx.strokeStyle = '#8E9795';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 3]);
+        ctx.beginPath();
+        started = false;
+        rows.forEach((r, i) => {
+            const x = xAt(i);
+            const y = y3At(r.genotype_drift_score || 0);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else { ctx.lineTo(x, y); }
+        });
+        ctx.stroke();
+
+        // Covariate Drift (solid amber)
+        ctx.strokeStyle = '#C9A24B';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        started = false;
+        rows.forEach((r, i) => {
+            const x = xAt(i);
+            const y = y3At(r.covariate_drift_score || 0);
+            if (!started) { ctx.moveTo(x, y); started = true; }
+            else { ctx.lineTo(x, y); }
+        });
+        ctx.stroke();
+
+        // X-Axis Tick Labels at each Season
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.font = '9px monospace';
+        rows.forEach((r, i) => {
+            const x = xAt(i);
+            const year = 2026 + Math.floor(r.tick / 2);
+            const seasonType = (r.tick % 2 === 0) ? 'DS' : 'WS';
+            const label = `${year}_${seasonType}`;
+
+            ctx.save();
+            ctx.translate(x, yBot3 + 6);
+            ctx.rotate(-Math.PI / 4.5);
+            ctx.fillStyle = (r.tick >= 16) ? '#7A9B6E' : '#8E9795';
+            ctx.fillText(label, 0, 0);
+            ctx.restore();
+        });
+
+        // Highlight Guide Line if active hover
+        if (activeHoverIdx >= 0 && activeHoverIdx < N) {
+            const hx = xAt(activeHoverIdx);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(hx, yTop1);
+            ctx.lineTo(hx, yBot3);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        ctx.restore();
+
+        // Attach Mouse Hover Events Once
+        if (!timelineCanvasInitialized) {
+            timelineCanvasInitialized = true;
+            const tooltip = document.getElementById('lifecycle-canvas-tooltip');
+
+            canvas.addEventListener('mousemove', (e) => {
+                const currentRows = (SCENARIOS[currentScenario] && SCENARIOS[currentScenario].rows) ? SCENARIOS[currentScenario].rows : [];
+                if (!currentRows.length) return;
+                const rect = canvas.getBoundingClientRect();
+                const mouseXNorm = (e.clientX - rect.left) / rect.width;
+                const canvasX = mouseXNorm * 1200;
+                const pLeft = 70;
+                const plotW = 1200 - pLeft - 40;
+                const clampedX = Math.max(pLeft, Math.min(pLeft + plotW, canvasX));
+                const idx = Math.round(((clampedX - pLeft) / plotW) * (currentRows.length - 1));
+
+                if (idx >= 0 && idx < currentRows.length) {
+                    renderLifecycleTimelineChart(currentRows, idx);
+                    const r = currentRows[idx];
+                    const year = 2026 + Math.floor(r.tick / 2);
+                    const seasonType = (r.tick % 2 === 0) ? 'DS' : 'WS';
+
+                    let evBadge = 'Nominal Harvest';
+                    let evColor = 'var(--ink-secondary)';
+                    if (r.scenario_event === 'covariate_shift') {
+                        evBadge = '⚡ Severe Heat & Drought (+2.3°C)';
+                        evColor = 'var(--accent-amber)';
+                    } else if (r.scenario_event === 'genotype_shift') {
+                        evBadge = '⚡ 25% Immigrant Influx';
+                        evColor = 'var(--accent-clay)';
+                    } else if (r.scenario_event === 'concept_drift') {
+                        evBadge = '⚡ Hd1 Breakdown (Concept Drift)';
+                        evColor = '#eab308';
+                    } else if (r.scenario_event === 'data_quality') {
+                        evBadge = '🛡️ Sensor QC Anomaly (Quarantined)';
+                        evColor = '#ef4444';
+                    }
+
+                    if (tooltip) {
+                        tooltip.style.display = 'block';
+                        const tipX = Math.min(e.clientX - rect.left + 15, rect.width - 290);
+                        const tipY = Math.max(10, e.clientY - rect.top - 80);
+                        tooltip.style.left = `${tipX}px`;
+                        tooltip.style.top = `${tipY}px`;
+                        tooltip.innerHTML = `
+                            <div style="font-weight:700; color:var(--accent-moss); font-family:var(--font-mono); font-size:12px; margin-bottom:4px;">
+                                ${year}_${seasonType} <span style="color:var(--ink-secondary); font-size:10px;">(Tick ${r.tick})</span>
+                                ${r.tick >= 16 ? '<span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 4px; margin-left:4px;">LIVE GENERATED</span>' : ''}
+                            </div>
+                            <div style="color:${evColor}; font-weight:600; font-size:10px; margin-bottom:6px;">${evBadge}</div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-family:var(--font-mono); font-size:10px; margin-bottom:6px;">
+                                <div>Adaptive: <strong style="color:var(--accent-moss);">${r.realized_rmse != null ? r.realized_rmse.toFixed(1) : '—'} kg/ha</strong></div>
+                                <div>Frozen: <strong style="color:var(--accent-clay);">${r.frozen_baseline_rmse != null ? r.frozen_baseline_rmse.toFixed(1) : '—'} kg/ha</strong></div>
+                                <div>Accuracy r: <strong style="color:#EDEFEE;">${r.realized_r != null ? r.realized_r.toFixed(3) : '—'}</strong></div>
+                                <div>Cov Drift: <strong style="color:var(--accent-amber);">${r.covariate_drift_score != null ? r.covariate_drift_score.toFixed(3) : '—'}</strong></div>
+                            </div>
+                            <div style="font-size:10px; color:${r.trigger_fired ? 'var(--accent-amber)' : 'var(--ink-secondary)'}; border-top:1px solid rgba(255,255,255,0.08); padding-top:4px;">
+                                ${r.trigger_fired ? '⚡ Retrain Triggered &rarr; Promoted Champion v' + r.champion_version : (r.gate_result === 'quarantined' ? '🛡️ QC Quarantined (Retrain Blocked)' : 'Nominal Operation (Champion v' + r.champion_version + ')')}
+                            </div>
+                        `;
+                    }
+                }
+            });
+
+            canvas.addEventListener('mouseleave', () => {
+                if (tooltip) tooltip.style.display = 'none';
+                const currentRows = (SCENARIOS[currentScenario] && SCENARIOS[currentScenario].rows) ? SCENARIOS[currentScenario].rows : [];
+                renderLifecycleTimelineChart(currentRows, -1);
+            });
+
+            window.addEventListener('resize', () => {
+                const currentRows = (SCENARIOS[currentScenario] && SCENARIOS[currentScenario].rows) ? SCENARIOS[currentScenario].rows : [];
+                renderLifecycleTimelineChart(currentRows, -1);
+            });
+        }
+    }
+
     let currentScenario = 'storyline_demo';
 
     function switchLifecycleScenario(scenarioName) {
@@ -12101,6 +12525,8 @@
 
         const imgEl = document.getElementById('lifecycle-timeline-img');
         if (imgEl) imgEl.src = meta.image;
+
+        renderLifecycleTimelineChart(rows);
 
         const countEl = document.getElementById('ledger-row-count');
         if (countEl) countEl.textContent = `${rows.length} Virtual Seasons (2026_DS – 2033_WS) Recorded`;
@@ -12239,15 +12665,55 @@
                 const t = lastTick + 1 + i;
                 const year = 2026 + Math.floor(t / 2);
                 const seasonType = (t % 2 === 0) ? 'DS' : 'WS';
-                const cov = Number((0.025 + Math.random() * 0.05).toFixed(3));
-                const geno = Number((0.19 + Math.random() * 0.09).toFixed(3));
-                const pred = Number((0.20 + Math.random() * 0.20).toFixed(3));
-                const adaptiveRmse = Number((970.0 + Math.random() * 60.0).toFixed(1));
-                const frozenRmse = Number((2600.0 + (t - 15) * 115.0 + Math.random() * 40.0).toFixed(1));
-                const r = Number((0.58 + Math.random() * 0.08).toFixed(4));
+                const offset = i % 4;
+
+                let ev = null;
+                let cov = Number((0.025 + Math.random() * 0.03).toFixed(3));
+                let geno = Number((0.19 + Math.random() * 0.05).toFixed(3));
+                let pred = Number((0.20 + Math.random() * 0.08).toFixed(3));
+                let triggerFired = false;
+                let triggerReason = null;
+                let gateResult = null;
+                let promoted = false;
+                let champ = t < 17 ? 3 : 4;
+                let adaptiveRmse = Number((970.0 + Math.random() * 25.0).toFixed(1));
+                let frozenRmse = Number((2640.0 + (t - 15) * 110.0 + Math.random() * 20.0).toFixed(1));
+                let r = Number((0.62 + Math.random() * 0.05).toFixed(4));
+
+                if (offset === 1) {
+                    // Severe Heat Shock Event (+2.3°C, -35% rainfall)
+                    // Exceeds policy threshold 0.150 -> TRIGGERS ADAPTIVE RETRAINING -> PROMOTES CHAMPION V4
+                    ev = 'covariate_shift';
+                    cov = 0.198;
+                    pred = 0.385;
+                    triggerFired = true;
+                    triggerReason = 'Covariate drift score 0.198 >= 0.150 threshold -> Automated retraining dispatched';
+                    gateResult = 'passed';
+                    promoted = true;
+                    champ = 4;
+                    adaptiveRmse = 974.5;
+                    frozenRmse = 2815.0;
+                    r = 0.6580;
+                } else if (offset === 2) {
+                    // Sensor QC Anomaly: 4 missing hills spike quarantined by Pandera
+                    // Retraining safely blocked by policy!
+                    ev = 'data_quality';
+                    cov = 0.062;
+                    geno = 0.224;
+                    pred = 0.275;
+                    triggerFired = false;
+                    triggerReason = 'Pandera QC quarantined 4 corrupted plots; automated retraining safely suppressed by policy';
+                    gateResult = 'quarantined';
+                    promoted = false;
+                    champ = 4;
+                    adaptiveRmse = 993.2;
+                    frozenRmse = 2890.0;
+                    r = 0.5980;
+                }
+
                 newRows.push({
                     tick: t,
-                    scenario_event: null,
+                    scenario_event: ev,
                     n_lines: 300,
                     covariate_drift_score: cov,
                     genotype_drift_score: geno,
@@ -12255,13 +12721,13 @@
                     labels_arrived_for_tick: t - 1,
                     realized_rmse: adaptiveRmse,
                     realized_r: r,
-                    trigger_fired: false,
-                    trigger_reason: null,
-                    retrain_run_id: null,
-                    champion_version: 3,
-                    challenger_version: null,
-                    gate_result: null,
-                    promoted: false,
+                    trigger_fired: triggerFired,
+                    trigger_reason: triggerReason,
+                    retrain_run_id: triggerFired ? `retrain_run_${year}_${seasonType.toLowerCase()}` : null,
+                    champion_version: champ,
+                    challenger_version: triggerFired ? 'v' + champ : null,
+                    gate_result: gateResult,
+                    promoted: promoted,
                     frozen_baseline_rmse: frozenRmse,
                 });
             }
@@ -12281,29 +12747,61 @@
                 const seasonType = (r.tick % 2 === 0) ? 'DS' : 'WS';
                 const seasonDisplay = `<span style="font-family:var(--font-mono); font-weight:600; color:var(--accent-moss);">${year}_${seasonType}</span> <span style="font-size:11px; color:var(--ink-secondary);">(Tick ${r.tick})</span> <span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 5px; margin-left:4px;">LIVE GENERATED</span>`;
 
+                let eventHtml = '<span class="status-pill status-pill-none">&mdash;</span>';
+                if (r.scenario_event === 'covariate_shift') {
+                    eventHtml = `<span class="status-pill status-pill-triggered" style="background:rgba(217,119,6,0.15); color:var(--accent-amber); border:1px solid var(--accent-amber);" title="${r.trigger_reason || 'Severe Heat &amp; Drought (+2.3°C, -35% rain). Exceeds 0.15 threshold &rarr; Triggers Adaptive Retraining'}">Covariate Shift (+2.3°C Heat)</span>`;
+                } else if (r.scenario_event === 'data_quality') {
+                    eventHtml = `<span class="status-pill" style="background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid #ef4444; font-weight:600;" title="${r.trigger_reason || 'Sensor anomaly: 4 plots quarantined by Pandera QC. Retraining safely blocked by policy!'}">QC Anomaly (4 Quarantined)</span>`;
+                } else if (r.scenario_event) {
+                    eventHtml = `<span class="status-pill status-pill-triggered">${r.scenario_event}</span>`;
+                }
+
                 const covScore = r.covariate_drift_score != null ? r.covariate_drift_score.toFixed(3) : '0.000';
+                const covColor = (r.covariate_drift_score >= 0.15) ? 'var(--accent-amber)' : 'var(--ink-secondary)';
                 const genoScore = r.genotype_drift_score != null ? r.genotype_drift_score.toFixed(3) : '0.000';
                 const predScore = r.prediction_drift_score != null ? r.prediction_drift_score.toFixed(3) : '&mdash;';
                 const adaptiveRmse = r.realized_rmse != null ? `<span style="color:var(--accent-moss); font-family:var(--font-mono); font-weight:600;">${r.realized_rmse.toFixed(1)}</span>` : '&mdash;';
                 const frozenRmse = r.frozen_baseline_rmse != null ? `<span style="color:var(--accent-clay); font-family:var(--font-mono); font-weight:600;">${r.frozen_baseline_rmse.toFixed(1)}</span>` : '&mdash;';
 
+                const triggerHtml = r.trigger_fired
+                    ? `<span class="status-pill status-pill-triggered" title="${r.trigger_reason || ''}">TRIGGERED</span>`
+                    : '<span class="status-pill status-pill-none">No</span>';
+
+                let gateHtml = '<span class="status-pill status-pill-none">&mdash;</span>';
+                if (r.gate_result === 'passed') {
+                    gateHtml = '<span class="status-pill status-pill-passed">PASSED</span>';
+                } else if (r.gate_result === 'quarantined') {
+                    gateHtml = '<span class="status-pill" style="background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid #ef4444; font-weight:600;">QUARANTINED</span>';
+                } else if (r.gate_result) {
+                    gateHtml = `<span class="status-pill">${r.gate_result.toUpperCase()}</span>`;
+                }
+
                 tr.innerHTML = `
                     <td>${seasonDisplay}</td>
-                    <td><span class="status-pill status-pill-none">&mdash;</span></td>
+                    <td>${eventHtml}</td>
                     <td style="font-family:var(--font-mono); color:var(--ink-secondary);">${r.n_lines}</td>
-                    <td style="font-family:var(--font-mono); color:var(--ink-secondary);">${covScore}</td>
+                    <td style="font-family:var(--font-mono); color:${covColor}; font-weight:${r.covariate_drift_score >= 0.15 ? '700' : '400'};">${covScore}</td>
                     <td style="font-family:var(--font-mono); color:var(--ink-secondary);">${genoScore}</td>
                     <td style="font-family:var(--font-mono); color:var(--ink-secondary);">${predScore}</td>
                     <td>${adaptiveRmse}</td>
                     <td>${frozenRmse}</td>
-                    <td><span class="status-pill status-pill-none">No</span></td>
-                    <td><span class="status-pill status-pill-none">&mdash;</span></td>
+                    <td>${triggerHtml}</td>
+                    <td>${gateHtml}</td>
                     <td><span style="font-family:var(--font-mono); font-weight:600; color:var(--accent-moss);">v${r.champion_version}</span></td>
                 `;
                 tbody.appendChild(tr);
                 if (idx === 0) firstNewTr = tr;
             }
         });
+
+        // Immediately update all graphs with the newly expanded row dataset
+        if (scenario) {
+            renderLifecycleTimelineChart(scenario.rows);
+        } else if (existingRows.length || newRows.length) {
+            renderLifecycleTimelineChart([...existingRows, ...newRows]);
+        }
+        const imgEl = document.getElementById('lifecycle-timeline-img');
+        if (imgEl) imgEl.src = `docs/lifecycle/lifecycle_timeline_${currentScenario}.png?t=${Date.now()}`;
 
         // Also dynamically add newly generated seasons to Enterprise Inference environment dropdown
         const envSelect = document.getElementById('ent-env-select');
@@ -12341,8 +12839,22 @@
         const kpiAdvantage = document.getElementById('kpi-rmse-advantage');
         if (kpiAdvantage && lastRow.realized_rmse && lastRow.frozen_baseline_rmse) {
             const diffPct = (((lastRow.frozen_baseline_rmse - lastRow.realized_rmse) / lastRow.frozen_baseline_rmse) * 100).toFixed(1);
-            kpiAdvantage.textContent = `-${diffPct}% vs frozen baseline (champion v3 maintaining gain)`;
+            kpiAdvantage.textContent = `-${diffPct}% vs frozen baseline (champion v${lastRow.champion_version} maintaining gain)`;
         }
+
+        const retrains = scenario ? scenario.rows.filter(r => r.trigger_fired).length : 4;
+        const kpiRetrain = document.getElementById('kpi-retrain-count');
+        if (kpiRetrain) kpiRetrain.textContent = `${retrains} Dispatched`;
+
+        const kpiRetrainReasons = document.getElementById('kpi-retrain-reasons');
+        if (kpiRetrainReasons) kpiRetrainReasons.innerHTML = `All passed validation gate &rarr; Prod Champion v${lastRow.champion_version}`;
+
+        const kpiQuarantine = document.getElementById('kpi-quarantine-count');
+        const quarantineRows = scenario ? scenario.rows.filter(r => r.scenario_event === 'data_quality').length : 1;
+        if (kpiQuarantine) kpiQuarantine.textContent = `${5 + (quarantineRows > 1 ? (quarantineRows - 1) * 4 : 0)} Quarantined`;
+
+        const subEl = document.querySelector('.lifecycle-chart-container .chart-subtitle');
+        if (subEl) subEl.textContent = `Realized harvest yield RMSE over ${totalRows} virtual growing seasons (2026_DS through ${lastYear}_${lastSeason}) with simulated climate, genotype, and concept drift events.`;
 
         if (firstNewTr) {
             firstNewTr.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
