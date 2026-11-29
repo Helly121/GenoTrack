@@ -72,6 +72,13 @@ python monitoring/seed_telemetry.py --endpoint http://localhost:8008 --requests 
 python -m simulation.run_lifecycle --scenario storyline_demo --ticks 16
 python -m simulation.verify_lifecycle_acceptance
 
+# --- Live Jury Demo: Dynamic Virtual Season Generation (+4 Ticks with Live Inference) ---
+# Option A (In Dashboard UI): Click "⚡ Advance 4 Seasons (Live Inference)" in the Lifecycle tab
+# Option B (Via CLI in Terminal):
+python simulation/advance_ticks.py --ticks 4
+# Option C (Via REST API):
+curl -X POST http://localhost:8008/simulation/advance?ticks=4
+
 # --- Full Docker Stack ---
 docker compose up -d
 docker compose ps
