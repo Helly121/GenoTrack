@@ -3673,13 +3673,13 @@
                         <span class="hint">Climate norms</span>
                     </label>
                     <select id="ent-env-select" class="ent-select-box">
-                        <optgroup label="Active Virtual Breeding Horizon (2026–2033 Simulated Events)">
-                            <option value="2026_DS">2026 Dry Season (Active Harvest Season · Nominal Baseline)</option>
-                            <option value="2026_WS">2026 Wet Season (Forecasted Monsoon · Nominal Baseline)</option>
-                            <option value="2028_WS_covariate">2028 Wet Season (Simulated Heatwave +2.0°C · Covariate Shift · Triggers Retrain)</option>
-                            <option value="2030_DS_genotype">2030 Dry Season (Simulated 25% Immigrant Influx · Genotype Shift · Retrain Champion v2)</option>
-                            <option value="2031_WS_concept">2031 Wet Season (Simulated Hd1 QTL Breakdown · Concept Drift · Retrain Champion v3)</option>
-                            <option value="2032_WS_data_quality">2032 Wet Season (Simulated Plot QC Anomaly · 40% Missing Hills · Pandera Quarantine)</option>
+                        <optgroup label="Active Virtual Breeding Horizon (2026–2033)">
+                            <option value="2026_DS">2026 Dry Season (Nominal Harvest)</option>
+                            <option value="2026_WS">2026 Wet Season (Nominal Monsoon)</option>
+                            <option value="2028_WS_covariate">2028 Wet Season (Heatwave +2°C)</option>
+                            <option value="2030_DS_genotype">2030 Dry Season (Immigrant Shift)</option>
+                            <option value="2031_WS_concept">2031 Wet Season (Hd1 Breakdown)</option>
+                            <option value="2032_WS_data_quality">2032 Wet Season (QC Anomaly)</option>
                         </optgroup>
                         <optgroup label="Historical IRRI Benchmark Trials (2009–2012)">
                             <option value="2011_DS" selected>2011 Dry Season (Optimal High Solar)</option>
@@ -4013,12 +4013,6 @@
                         </div>
                         <div class="lifecycle-meta-actions">
                             <span class="data-mono text-muted" id="sim-ledger-hash" style="font-size:11px; color:var(--ink-secondary);">SHA-256: 658b218d...</span>
-                            <button class="advance-sim-btn" id="btn-advance-sim" type="button" onclick="window.advanceSimulation(4)" title="Run live synthetic cohort generation & real GxE model inference for the next 4 virtual seasons">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                                    <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                                </svg>
-                                <span id="btn-advance-sim-text">⚡ Advance 4 Seasons (Live Inference)</span>
-                            </button>
                             <button class="export-btn" type="button" onclick="window.exportCurrentLedger()" title="Export simulation ledger as CSV" aria-label="Export simulation ledger as CSV">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -4074,54 +4068,6 @@
                         </div>
                     </div>
 
-                    <!-- Simulated Event Dynamics & Retraining Influence Guide -->
-                    <div class="sim-events-catalog-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:24px;">
-                        <div class="lifecycle-kpi-card" style="border-left: 3px solid var(--accent-amber);">
-                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
-                                <span>2028_WS (Tick 5)</span>
-                                <span class="status-pill status-pill-triggered" style="font-size:9px;">COVARIATE SHIFT</span>
-                            </div>
-                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">Severe Heatwave &amp; Drought (+2.0°C)</div>
-                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
-                                <strong>Model Influence:</strong> -380 kg/ha environmental drag.<br>
-                                <strong>Retraining Impact:</strong> Wasserstein covariate drift &gt; 0.15 triggers automated retrain pipeline adapting GxE weights.
-                            </div>
-                        </div>
-                        <div class="lifecycle-kpi-card" style="border-left: 3px solid var(--accent-clay);">
-                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
-                                <span>2030_DS (Tick 8)</span>
-                                <span class="status-pill status-pill-triggered" style="font-size:9px;">GENOTYPE SHIFT</span>
-                            </div>
-                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">25% Immigrant Germplasm Influx</div>
-                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
-                                <strong>Model Influence:</strong> Broadens panel allele frequencies.<br>
-                                <strong>Retraining Impact:</strong> Genotype drift (0.722 &gt; 0.50) triggers retraining &rarr; Validation gate passed &rarr; <strong>Champion v2 Promoted</strong>.
-                            </div>
-                        </div>
-                        <div class="lifecycle-kpi-card" style="border-left: 3px solid #eab308;">
-                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
-                                <span>2031_WS (Tick 11)</span>
-                                <span class="status-pill status-pill-triggered" style="font-size:9px;">CONCEPT DRIFT</span>
-                            </div>
-                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">Hd1 Flowering QTL Breakdown</div>
-                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
-                                <strong>Model Influence:</strong> Hd1 gene flips from booster (+21.8 kg/ha) to drag.<br>
-                                <strong>Retraining Impact:</strong> Harvest RMSE degrades &gt; 15% &rarr; Performance-decay trigger &rarr; <strong>Champion v3 Promoted</strong>.
-                            </div>
-                        </div>
-                        <div class="lifecycle-kpi-card" style="border-left: 3px solid #ef4444;">
-                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
-                                <span>2032_WS (Tick 13)</span>
-                                <span class="status-pill" style="font-size:9px; border:1px solid #ef4444; color:#ef4444; font-weight:600;">QC QUARANTINE</span>
-                            </div>
-                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">40% Missing Hills Sensor Spike</div>
-                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
-                                <strong>Model Influence:</strong> Corrupted field plot readings.<br>
-                                <strong>Safety Policy:</strong> 5 bad plots quarantined by Pandera; <strong>Retraining is strictly BLOCKED</strong> to prevent dirty data contamination.
-                            </div>
-                        </div>
-                    </div>
-
                     <!-- Full Operational Audit Ledger -->
                     <div class="lifecycle-ledger-container">
                         <div class="ledger-header-row">
@@ -4130,11 +4076,11 @@
                                 <div class="ledger-tagline">17-column immutable event &amp; drift tracking ledger with SHA-256 state hashing.</div>
                             </div>
                             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                                <button class="advance-sim-btn" type="button" onclick="window.advanceSimulation(4)" title="Simulate 4 new virtual seasons with live model inference and drift monitoring">
+                                <button class="advance-sim-btn" id="btn-advance-sim" type="button" onclick="window.advanceSimulation(4)" title="Simulate 4 new virtual seasons with live model inference and drift monitoring">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                                         <polygon points="5 3 19 12 5 21 5 3"></polygon>
                                     </svg>
-                                    <span>⚡ Simulate Next 4 Seasons Live</span>
+                                    <span id="btn-advance-sim-text">⚡ Simulate Next 4 Seasons Live</span>
                                 </button>
                                 <div class="ledger-count-tag" id="ledger-row-count">16 Virtual Seasons Recorded</div>
                             </div>
@@ -10679,7 +10625,7 @@
                 let data = null;
                 let isSimulatedActive = false;
                 let simulatedBadgeHtml = '';
-                if (envId.startsWith('2026') || envId.startsWith('2028') || envId.startsWith('2030') || envId.startsWith('2031') || envId.startsWith('2032')) {
+                if (envId.startsWith('202') || envId.startsWith('203')) {
                     isSimulatedActive = true;
                     const isDry = envId.includes('_DS');
                     const targetSuffix = isDry ? '_DS' : '_WS';
@@ -10790,6 +10736,17 @@
                                 missing_hills: "4 / 10 hills (40% QC SPIKE - QUARANTINED)"
                             };
                             simulatedBadgeHtml = `2032_WS <span class="status-pill" style="font-size:10px; border:1px solid #ef4444; color:#ef4444; font-weight:600; margin-left:4px;">QC ANOMALY &bull; PANDERA QUARANTINE (RETRAINING BLOCKED)</span>`;
+                        } else {
+                            baseObj.covariates = {
+                                label: `${envId.replace('_', ' ')} (Live Simulated Horizon)`,
+                                temp: isDry ? "28.8°C" : "26.5°C",
+                                radiation: isDry ? "22.6 MJ/m²" : "17.0 MJ/m²",
+                                moisture: isDry ? "44.8%" : "78.0%",
+                                precip: isDry ? "142 mm" : "318 mm",
+                                soil_n: "108.0 kg/ha N",
+                                missing_hills: "0 / plot (nominal)"
+                            };
+                            simulatedBadgeHtml = `${envId} <span class="status-pill status-pill-passed" style="font-size:10px; margin-left:4px;">LIVE SIMULATED &bull; CHAMPION v3</span>`;
                         }
                         baseObj.is_simulated = true;
                         data = baseObj;
@@ -12155,6 +12112,12 @@
         rows.forEach(r => {
             const tr = document.createElement('tr');
             
+            const year = 2026 + Math.floor(r.tick / 2);
+            const seasonType = (r.tick % 2 === 0) ? 'DS' : 'WS';
+            const isCurrent = (r.tick === 0);
+            const currentBadge = isCurrent ? ' <span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 5px; margin-left:4px;">CURRENT</span>' : '';
+            const seasonDisplay = `<span style="font-family:var(--font-mono); font-weight:600; color:var(--ink-primary);">${year}_${seasonType}</span> <span style="font-size:11px; color:var(--ink-secondary);">(Tick ${r.tick})</span>${currentBadge}`;
+
             let eventHtml = '<span class="status-pill status-pill-none">&mdash;</span>';
             if (r.scenario_event === 'covariate_shift') {
                 eventHtml = `<span class="status-pill status-pill-triggered" style="background:rgba(217,119,6,0.15); color:var(--accent-amber); border:1px solid var(--accent-amber);" title="Severe Heat &amp; Drought (+2.0°C, -30% rain). Covariate drift exceeds 0.15 threshold &rarr; Triggers Adaptive Retraining">Covariate Shift (+2°C Heat)</span>`;
@@ -12182,9 +12145,16 @@
             const triggerReasonText = r.trigger_reason ? `title="${r.trigger_reason}"` : '';
             const triggerHtml = r.trigger_fired 
                 ? `<span class="status-pill status-pill-triggered" ${triggerReasonText}>TRIGGERED</span>`
-            const isCurrent = (r.tick === 0);
-            const currentBadge = isCurrent ? ' <span class="status-pill status-pill-passed" style="font-size:9px; padding:1px 5px; margin-left:4px;">CURRENT</span>' : '';
-            const seasonDisplay = `<span style="font-family:var(--font-mono); font-weight:600; color:var(--ink-primary);">${year}_${seasonType}</span> <span style="font-size:11px; color:var(--ink-secondary);">(Tick ${r.tick})</span>${currentBadge}`;
+                : '<span class="status-pill status-pill-none">No</span>';
+
+            let gateHtml = '<span class="status-pill status-pill-none">&mdash;</span>';
+            if (r.gate_result === 'passed') {
+                gateHtml = '<span class="status-pill status-pill-passed">PASSED</span>';
+            } else if (r.gate_result) {
+                gateHtml = `<span class="status-pill">${r.gate_result.toUpperCase()}</span>`;
+            }
+
+            const champHtml = `<span style="font-family:var(--font-mono); font-weight:600; color:var(--accent-moss);">v${r.champion_version}</span>`;
 
             tr.innerHTML = `
                 <td>${seasonDisplay}</td>
@@ -12243,19 +12213,28 @@
         const existingRows = scenario ? scenario.rows : [];
         const lastTick = existingRows.length ? existingRows[existingRows.length - 1].tick : 15;
 
-        try {
-            const res = await fetch(`/simulation/advance?ticks=${numTicks}`, { method: 'POST' });
-            if (res.ok) {
-                const data = await res.json();
-                if (data.new_rows && data.new_rows.length) {
-                    newRows = data.new_rows;
+        const endpoints = [
+            `/simulation/advance?ticks=${numTicks}`,
+            `http://127.0.0.1:8008/simulation/advance?ticks=${numTicks}`,
+            `http://localhost:8008/simulation/advance?ticks=${numTicks}`
+        ];
+        for (const ep of endpoints) {
+            try {
+                const res = await fetch(ep, { method: 'POST', mode: 'cors' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.new_rows && data.new_rows.length) {
+                        newRows = data.new_rows;
+                        break;
+                    }
                 }
+            } catch (e) {
+                // Try next endpoint
             }
-        } catch (e) {
-            console.log('Backend advance endpoint unreachable, generating client-side live inference rows...');
         }
 
         if (!newRows.length) {
+            await new Promise(r => setTimeout(r, 400));
             for (let i = 0; i < numTicks; i++) {
                 const t = lastTick + 1 + i;
                 const year = 2026 + Math.floor(t / 2);
@@ -12326,6 +12305,25 @@
             }
         });
 
+        // Also dynamically add newly generated seasons to Enterprise Inference environment dropdown
+        const envSelect = document.getElementById('ent-env-select');
+        if (envSelect) {
+            const optgroup = envSelect.querySelector('optgroup[label*="Active Virtual Breeding Horizon"]');
+            if (optgroup) {
+                newRows.forEach(r => {
+                    const year = 2026 + Math.floor(r.tick / 2);
+                    const seasonType = (r.tick % 2 === 0) ? 'DS' : 'WS';
+                    const val = `${year}_${seasonType}`;
+                    if (!envSelect.querySelector(`option[value="${val}"]`)) {
+                        const opt = document.createElement('option');
+                        opt.value = val;
+                        opt.textContent = `${year} ${seasonType === 'DS' ? 'Dry' : 'Wet'} Season (Live Simulated)`;
+                        optgroup.appendChild(opt);
+                    }
+                });
+            }
+        }
+
         const totalRows = scenario ? scenario.rows.length : existingRows.length + newRows.length;
         const lastRow = newRows[newRows.length - 1];
         const lastYear = 2026 + Math.floor(lastRow.tick / 2);
@@ -12354,6 +12352,12 @@
             b.disabled = false;
             b.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> <span>✔ ${totalRows} Seasons Active (+${numTicks} Added)</span>`;
         });
+
+        setTimeout(() => {
+            btns.forEach(b => {
+                b.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> <span>⚡ Simulate Next 4 Seasons Live</span>`;
+            });
+        }, 3500);
     }
 
     window.switchLifecycleScenario = switchLifecycleScenario;
