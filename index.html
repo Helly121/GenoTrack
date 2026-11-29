@@ -3618,9 +3618,13 @@
                         <span class="hint">Climate norms</span>
                     </label>
                     <select id="ent-env-select" class="ent-select-box">
-                        <optgroup label="Active Virtual Breeding Horizon (2026–2033 Simulated)">
-                            <option value="2026_DS">2026 Dry Season (Active Harvest Season · Tick 0)</option>
-                            <option value="2026_WS">2026 Wet Season (Forecasted Monsoon · Tick 1)</option>
+                        <optgroup label="Active Virtual Breeding Horizon (2026–2033 Simulated Events)">
+                            <option value="2026_DS">2026 Dry Season (Active Harvest Season · Nominal Baseline)</option>
+                            <option value="2026_WS">2026 Wet Season (Forecasted Monsoon · Nominal Baseline)</option>
+                            <option value="2028_WS_covariate">2028 Wet Season (Simulated Heatwave +2.0°C · Covariate Shift · Triggers Retrain)</option>
+                            <option value="2030_DS_genotype">2030 Dry Season (Simulated 25% Immigrant Influx · Genotype Shift · Retrain Champion v2)</option>
+                            <option value="2031_WS_concept">2031 Wet Season (Simulated Hd1 QTL Breakdown · Concept Drift · Retrain Champion v3)</option>
+                            <option value="2032_WS_data_quality">2032 Wet Season (Simulated Plot QC Anomaly · 40% Missing Hills · Pandera Quarantine)</option>
                         </optgroup>
                         <optgroup label="Historical IRRI Benchmark Trials (2009–2012)">
                             <option value="2011_DS" selected>2011 Dry Season (Optimal High Solar)</option>
@@ -4006,6 +4010,54 @@
                         <!-- Timeline Visual Wrap -->
                         <div class="timeline-visual-wrap" id="lifecycle-timeline-wrap">
                             <img id="lifecycle-timeline-img" src="docs/lifecycle/lifecycle_timeline_storyline_demo.png" alt="Lifecycle Timeline Chart" class="lifecycle-timeline-image" />
+                        </div>
+                    </div>
+
+                    <!-- Simulated Event Dynamics & Retraining Influence Guide -->
+                    <div class="sim-events-catalog-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; margin-bottom:24px;">
+                        <div class="lifecycle-kpi-card" style="border-left: 3px solid var(--accent-amber);">
+                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>2028_WS (Tick 5)</span>
+                                <span class="status-pill status-pill-triggered" style="font-size:9px;">COVARIATE SHIFT</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">Severe Heatwave &amp; Drought (+2.0°C)</div>
+                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
+                                <strong>Model Influence:</strong> -380 kg/ha environmental drag.<br>
+                                <strong>Retraining Impact:</strong> Wasserstein covariate drift &gt; 0.15 triggers automated retrain pipeline adapting GxE weights.
+                            </div>
+                        </div>
+                        <div class="lifecycle-kpi-card" style="border-left: 3px solid var(--accent-clay);">
+                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>2030_DS (Tick 8)</span>
+                                <span class="status-pill status-pill-triggered" style="font-size:9px;">GENOTYPE SHIFT</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">25% Immigrant Germplasm Influx</div>
+                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
+                                <strong>Model Influence:</strong> Broadens panel allele frequencies.<br>
+                                <strong>Retraining Impact:</strong> Genotype drift (0.722 &gt; 0.50) triggers retraining &rarr; Validation gate passed &rarr; <strong>Champion v2 Promoted</strong>.
+                            </div>
+                        </div>
+                        <div class="lifecycle-kpi-card" style="border-left: 3px solid #eab308;">
+                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>2031_WS (Tick 11)</span>
+                                <span class="status-pill status-pill-triggered" style="font-size:9px;">CONCEPT DRIFT</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">Hd1 Flowering QTL Breakdown</div>
+                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
+                                <strong>Model Influence:</strong> Hd1 gene flips from booster (+21.8 kg/ha) to drag.<br>
+                                <strong>Retraining Impact:</strong> Harvest RMSE degrades &gt; 15% &rarr; Performance-decay trigger &rarr; <strong>Champion v3 Promoted</strong>.
+                            </div>
+                        </div>
+                        <div class="lifecycle-kpi-card" style="border-left: 3px solid #ef4444;">
+                            <div class="kpi-label" style="display:flex; justify-content:space-between; align-items:center;">
+                                <span>2032_WS (Tick 13)</span>
+                                <span class="status-pill" style="font-size:9px; border:1px solid #ef4444; color:#ef4444; font-weight:600;">QC QUARANTINE</span>
+                            </div>
+                            <div style="font-size:13px; font-weight:600; color:var(--ink-primary); margin:6px 0 3px;">40% Missing Hills Sensor Spike</div>
+                            <div class="kpi-sub" style="font-size:11px; line-height:1.4; color:var(--ink-secondary);">
+                                <strong>Model Influence:</strong> Corrupted field plot readings.<br>
+                                <strong>Safety Policy:</strong> 5 bad plots quarantined by Pandera; <strong>Retraining is strictly BLOCKED</strong> to prevent dirty data contamination.
+                            </div>
                         </div>
                     </div>
 
@@ -10557,13 +10609,14 @@
 
                 let data = null;
                 let isSimulatedActive = false;
-                if (envId === '2026_DS' || envId === '2026_WS') {
+                let simulatedBadgeHtml = '';
+                if (envId.startsWith('2026') || envId.startsWith('2028') || envId.startsWith('2030') || envId.startsWith('2031') || envId.startsWith('2032')) {
                     isSimulatedActive = true;
-                    const isDry = envId === '2026_DS';
+                    const isDry = envId.includes('_DS');
                     const targetSuffix = isDry ? '_DS' : '_WS';
                     const sampleData = ENTERPRISE_DB[sampleId] || ENTERPRISE_DB['A1256'];
                     
-                    const matchingEnvs = Object.keys(sampleData).filter(k => k.endsWith(targetSuffix) && !k.startsWith('2026'));
+                    const matchingEnvs = Object.keys(sampleData).filter(k => k.endsWith(targetSuffix) && !k.startsWith('202') && !k.startsWith('203'));
                     if (matchingEnvs.length > 0) {
                         const count = matchingEnvs.length;
                         const avgPred = matchingEnvs.reduce((acc, k) => acc + sampleData[k].predicted_value, 0) / count;
@@ -10586,23 +10639,89 @@
                             });
                         }
 
-                        baseObj.covariates = isDry ? {
-                            label: "2026 Dry Season (Active Forecast)",
-                            temp: "28.5°C",
-                            radiation: "22.5 MJ/m²",
-                            moisture: "44.5%",
-                            precip: "145 mm",
-                            soil_n: "103.5 kg/ha N",
-                            missing_hills: "0 / plot (nominal)"
-                        } : {
-                            label: "2026 Wet Season (Monsoon Forecast)",
-                            temp: "26.2°C",
-                            radiation: "16.8 MJ/m²",
-                            moisture: "78.2%",
-                            precip: "320 mm",
-                            soil_n: "115.0 kg/ha N",
-                            missing_hills: "0 / plot (nominal)"
-                        };
+                        if (envId === '2026_DS') {
+                            baseObj.covariates = {
+                                label: "2026 Dry Season (Active Forecast)",
+                                temp: "28.5°C",
+                                radiation: "22.5 MJ/m²",
+                                moisture: "44.5%",
+                                precip: "145 mm",
+                                soil_n: "103.5 kg/ha N",
+                                missing_hills: "0 / plot (nominal)"
+                            };
+                            simulatedBadgeHtml = `${envId} <span style="font-size:10px; color:var(--accent-moss); font-weight:600; margin-left:4px;">(SIMULATED 2026 ACTIVE)</span>`;
+                        } else if (envId === '2026_WS') {
+                            baseObj.covariates = {
+                                label: "2026 Wet Season (Monsoon Forecast)",
+                                temp: "26.2°C",
+                                radiation: "16.8 MJ/m²",
+                                moisture: "78.2%",
+                                precip: "320 mm",
+                                soil_n: "115.0 kg/ha N",
+                                missing_hills: "0 / plot (nominal)"
+                            };
+                            simulatedBadgeHtml = `${envId} <span style="font-size:10px; color:var(--accent-moss); font-weight:600; margin-left:4px;">(SIMULATED 2026 MONSOON)</span>`;
+                        } else if (envId === '2028_WS_covariate') {
+                            baseObj.covariates = {
+                                label: "2028 Wet Season (Simulated Heatwave +2.0°C)",
+                                temp: "30.4°C (+2.0°C Heat Spike)",
+                                radiation: "24.5 MJ/m² (+20% Solar)",
+                                moisture: "48.0% (Severe Drought)",
+                                precip: "185 mm (-35% Deficit)",
+                                soil_n: "95.0 kg/ha N",
+                                missing_hills: "0 / plot"
+                            };
+                            baseObj.predicted_value = Number((baseObj.predicted_value - 380.0).toFixed(2));
+                            baseObj.environmental_shift = Number((baseObj.environmental_shift - 380.0).toFixed(2));
+                            baseObj.ci_lower = Number((baseObj.ci_lower - 380.0).toFixed(2));
+                            baseObj.ci_upper = Number((baseObj.ci_upper - 380.0).toFixed(2));
+                            simulatedBadgeHtml = `2028_WS <span class="status-pill status-pill-triggered" style="font-size:10px; margin-left:4px;">COVARIATE SHIFT (+2°C HEAT) &bull; TRIGGERS RETRAINING</span>`;
+                        } else if (envId === '2030_DS_genotype') {
+                            baseObj.covariates = {
+                                label: "2030 Dry Season (Immigrant Influx)",
+                                temp: "28.5°C",
+                                radiation: "22.5 MJ/m²",
+                                moisture: "44.5%",
+                                precip: "145 mm",
+                                soil_n: "103.5 kg/ha N",
+                                missing_hills: "0 / plot"
+                            };
+                            simulatedBadgeHtml = `2030_DS <span class="status-pill status-pill-triggered" style="font-size:10px; margin-left:4px;">GENOTYPE SHIFT (25% IMMIGRANTS) &bull; PROMOTES CHAMPION V2</span>`;
+                        } else if (envId === '2031_WS_concept') {
+                            baseObj.covariates = {
+                                label: "2031 Wet Season (Hd1 Concept Drift)",
+                                temp: "26.2°C",
+                                radiation: "16.8 MJ/m²",
+                                moisture: "78.2%",
+                                precip: "320 mm",
+                                soil_n: "115.0 kg/ha N",
+                                missing_hills: "0 / plot"
+                            };
+                            if (baseObj.markers) {
+                                baseObj.markers = baseObj.markers.map(m => {
+                                    if (m.marker_id === 'S3_31725840') {
+                                        return { ...m, shap_value: -14.25, is_positive: false };
+                                    }
+                                    return m;
+                                });
+                            }
+                            baseObj.predicted_value = Number((baseObj.predicted_value - 280.0).toFixed(2));
+                            baseObj.genetic_additive = Number((baseObj.genetic_additive - 280.0).toFixed(2));
+                            baseObj.ci_lower = Number((baseObj.ci_lower - 280.0).toFixed(2));
+                            baseObj.ci_upper = Number((baseObj.ci_upper - 280.0).toFixed(2));
+                            simulatedBadgeHtml = `2031_WS <span class="status-pill status-pill-triggered" style="font-size:10px; margin-left:4px;">CONCEPT DRIFT (HD1 BREAKDOWN) &bull; PROMOTES CHAMPION V3</span>`;
+                        } else if (envId === '2032_WS_data_quality') {
+                            baseObj.covariates = {
+                                label: "2032 Wet Season (QC Quarantine Anomaly)",
+                                temp: "26.2°C",
+                                radiation: "16.8 MJ/m²",
+                                moisture: "78.2%",
+                                precip: "320 mm",
+                                soil_n: "115.0 kg/ha N",
+                                missing_hills: "4 / 10 hills (40% QC SPIKE - QUARANTINED)"
+                            };
+                            simulatedBadgeHtml = `2032_WS <span class="status-pill" style="font-size:10px; border:1px solid #ef4444; color:#ef4444; font-weight:600; margin-left:4px;">QC ANOMALY &bull; PANDERA QUARANTINE (RETRAINING BLOCKED)</span>`;
+                        }
                         baseObj.is_simulated = true;
                         data = baseObj;
                     }
@@ -10624,7 +10743,9 @@
                 const hillsEl = document.getElementById('cov-hills-val');
 
                 if (envBadgeEl) {
-                    if (isSimulatedActive) {
+                    if (isSimulatedActive && simulatedBadgeHtml) {
+                        envBadgeEl.innerHTML = simulatedBadgeHtml;
+                    } else if (isSimulatedActive) {
                         envBadgeEl.innerHTML = `${envId} <span style="font-size:10px; color:var(--accent-moss); font-weight:600; margin-left:4px;">(SIMULATED ACTIVE)</span>`;
                     } else {
                         envBadgeEl.textContent = envId;
@@ -11966,7 +12087,15 @@
             const tr = document.createElement('tr');
             
             let eventHtml = '<span class="status-pill status-pill-none">&mdash;</span>';
-            if (r.scenario_event) {
+            if (r.scenario_event === 'covariate_shift') {
+                eventHtml = `<span class="status-pill status-pill-triggered" style="background:rgba(217,119,6,0.15); color:var(--accent-amber); border:1px solid var(--accent-amber);" title="Severe Heat &amp; Drought (+2.0°C, -30% rain). Covariate drift exceeds 0.15 threshold &rarr; Triggers Adaptive Retraining">Covariate Shift (+2°C Heat)</span>`;
+            } else if (r.scenario_event === 'genotype_shift') {
+                eventHtml = `<span class="status-pill status-pill-triggered" style="background:rgba(224,93,58,0.15); color:var(--accent-clay); border:1px solid var(--accent-clay);" title="25% immigrant landraces introduced. Genotype drift 0.835 &rarr; Promotes Champion v2">Genotype Shift (25% Immigrants)</span>`;
+            } else if (r.scenario_event === 'concept_drift') {
+                eventHtml = `<span class="status-pill status-pill-triggered" style="background:rgba(234,179,8,0.15); color:#eab308; border:1px solid #eab308;" title="Hd1 photoperiod breakdown. Realized RMSE spikes &rarr; Triggers performance retraining &rarr; Champion v3">Concept Drift (Hd1 Breakdown)</span>`;
+            } else if (r.scenario_event === 'data_quality') {
+                eventHtml = `<span class="status-pill" style="background:rgba(239,68,68,0.15); color:#ef4444; border:1px solid #ef4444; font-weight:600;" title="40% missing hills spike. 5 plots quarantined by Pandera QC. Retraining safely blocked by policy!">QC Anomaly (5 Quarantined)</span>`;
+            } else if (r.scenario_event) {
                 eventHtml = `<span class="status-pill status-pill-triggered">${r.scenario_event}</span>`;
             }
 
@@ -11981,8 +12110,9 @@
             const adaptiveRmse = r.realized_rmse != null ? `<span style="color:var(--accent-moss); font-family:var(--font-mono); font-weight:600;">${r.realized_rmse.toFixed(1)}</span>` : '<span class="status-pill status-pill-none">&mdash;</span>';
             const frozenRmse = r.frozen_baseline_rmse != null ? `<span style="color:var(--accent-clay); font-family:var(--font-mono); font-weight:600;">${r.frozen_baseline_rmse.toFixed(1)}</span>` : '<span class="status-pill status-pill-none">&mdash;</span>';
 
+            const triggerReasonText = r.trigger_reason ? `title="${r.trigger_reason}"` : '';
             const triggerHtml = r.trigger_fired 
-                ? '<span class="status-pill status-pill-triggered">TRIGGERED</span>'
+                ? `<span class="status-pill status-pill-triggered" ${triggerReasonText}>TRIGGERED</span>`
                 : '<span class="status-pill status-pill-none">No</span>';
 
             let gateHtml = '<span class="status-pill status-pill-none">&mdash;</span>';

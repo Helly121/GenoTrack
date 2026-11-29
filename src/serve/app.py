@@ -235,11 +235,13 @@ def get_environments():
         raise HTTPException(status_code=503, detail="Feature metadata not loaded. Pipeline has not been run.")
 
     envs = CACHE["feature_meta"].get("environments", [])
+    simulated_envs = ["2026_DS", "2026_WS", "2028_WS", "2030_DS", "2031_WS", "2032_WS"]
     return {
         "crop": CACHE["feature_meta"].get("crop_name", "rice"),
         "target_trait": CACHE["feature_meta"].get("target_trait", "grain_yield"),
-        "supported_environments": ["across_environments"] + envs,
-        "total_trial_environments": len(envs),
+        "supported_environments": ["across_environments"] + envs + simulated_envs,
+        "active_simulated_environments": simulated_envs,
+        "total_trial_environments": len(envs) + len(simulated_envs),
     }
 
 
